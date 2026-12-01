@@ -1,0 +1,96 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  max-width: 320px;
+}
+
+.fullWidth {
+  max-width: 100%;
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-emerald, #1e6f43);
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  background-color: #4a4542;
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+}
+
+.trackSm {
+  height: 20px;
+}
+
+.trackMd {
+  height: 26px;
+  background-color: #fbe9d0;
+  box-shadow: inset 0 1px 2px rgba(24, 17, 10, 0.08);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 0.55rem;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+}
+
+/* Low progress relative to minimum goal: red/coral */
+.fillLow {
+  background: linear-gradient(90deg, #dc2626 0%, #f97316 100%);
+}
+
+/* Medium progress: coral to warm amber */
+.fillMedium {
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 55%, #facc15 100%);
+}
+
+/* Near or reached goal: warm gradient ending in vibrant emerald green */
+.fillHigh {
+  background: linear-gradient(90deg, #ef5350 0%, #ffb703 42%, #64dd17 100%);
+}
+
+.percentageText {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #18110a;
+  line-height: 1;
+}
+
+.fillLow .percentageText {
+  color: #ffffff;
+}
+
+.percentageTextOutside {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-left: 0.5rem;
+  line-height: 1;
+}
+
+.trackMd .percentageTextOutside {
+  color: #18110a;
+}
+
+.goalMarker {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 5px;
+  border-radius: 3px;
+  background-color: var(--color-terracotta, #d9481e);
+  box-shadow: 0 1px 4px rgba(217, 72, 30, 0.45);
+  transform: translateX(-50%);
+}

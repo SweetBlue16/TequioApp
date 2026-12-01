@@ -1,0 +1,64 @@
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-espresso, #18110a);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.backButton:hover {
+  background-color: rgba(24, 17, 10, 0.06);
+}
+
+.backButton:active {
+  transform: scale(0.95);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #154c19;
+  letter-spacing: -0.02em;
+}
+
+.statusBox {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--color-ash-brown, #63584f);
+  background-color: #ffffff;
+  border-radius: 20px;
+}
+
+@media (min-width: 768px) {
+  .pageContainer {
+    padding: 1.75rem 2rem 3.5rem;
+  }
+
+  .pageTitle {
+    font-size: 2.15rem;
+  }
+}

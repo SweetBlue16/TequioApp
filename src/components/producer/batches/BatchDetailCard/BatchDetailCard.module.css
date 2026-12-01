@@ -1,0 +1,370 @@
+/* ==========================================================================
+   BatchDetailCard Component Styles
+   Responsive summary view: stacked mobile package cards, tabular on desktop.
+   ========================================================================== */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.topHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.productIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.productImage {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(24, 17, 10, 0.1);
+}
+
+.placeholderImage {
+  width: 100%;
+  height: 150px;
+  border-radius: 14px;
+  background-color: #f4efe6;
+  color: var(--color-ash-brown, #63584f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.fieldLabel {
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.batchTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #5c3a21;
+  overflow-wrap: break-word;
+}
+
+.batchDescription {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-ash-brown, #63584f);
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.publicationMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--font-size-small, 0.875rem);
+}
+
+.publicationLabel {
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.publicationDate {
+  color: var(--color-ash-brown, #63584f);
+  font-weight: 500;
+}
+
+.middleGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.packagesCard,
+.locationCard {
+  border: 1px solid #e2ddd5;
+  border-radius: var(--radius-card, 16px);
+  padding: 1rem;
+  background-color: var(--color-surface-white, #ffffff);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.cardHeading {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.tableScroll {
+  width: 100%;
+}
+
+/* Mobile (< 640px): stacked package cards so nothing overflows horizontally */
+.packagesTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-small, 0.875rem);
+  display: block;
+}
+
+.packagesTable thead {
+  display: none;
+}
+
+.packagesTable tbody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.packagesTable tr {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-subtle, #f0ece4);
+  border-radius: 12px;
+  background-color: #fcfaf7;
+}
+
+.packagesTable td {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.15rem 0;
+  color: var(--color-ash-brown, #63584f);
+  border: none;
+  text-align: right;
+}
+
+.packagesTable td::before {
+  content: attr(data-label);
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.pkgName {
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.pkgTotal {
+  font-weight: 700;
+  color: var(--color-emerald, #1e6f43);
+}
+
+.capacityFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  font-size: var(--font-size-small, 0.875rem);
+  color: var(--color-ash-brown, #63584f);
+}
+
+.locationRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.mapsIcon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.locationText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.locationName {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.locationAddress {
+  font-size: var(--font-size-small, 0.875rem);
+  color: var(--color-ash-brown, #63584f);
+}
+
+.mapsExternalLink {
+  align-self: flex-start;
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: 700;
+  color: var(--color-emerald, #1e6f43);
+  text-decoration: underline;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.progressSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.progressHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.progressTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.goalCaption {
+  font-size: 0.9rem;
+  color: var(--color-espresso, #18110a);
+}
+
+.progressSummary {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.deadlineBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.deadlineTitle {
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.deadlineRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.clockBadge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #757575;
+  color: var(--color-surface-white, #ffffff);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Tablet & Desktop (>= 640px): horizontal header + tabular packages */
+@media (min-width: 640px) {
+  .productIdentity {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .productImage,
+  .placeholderImage {
+    width: 112px;
+    height: 92px;
+    flex-shrink: 0;
+  }
+
+  .packagesCard,
+  .locationCard {
+    padding: 1.15rem 1.25rem;
+  }
+
+  .packagesTable {
+    display: table;
+  }
+
+  .packagesTable thead {
+    display: table-header-group;
+  }
+
+  .packagesTable tbody {
+    display: table-row-group;
+  }
+
+  .packagesTable tr {
+    display: table-row;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .packagesTable th {
+    padding: 0.55rem 0.6rem;
+    font-weight: 700;
+    color: var(--color-espresso, #18110a);
+    border-bottom: 1.5px solid #e5e0d8;
+    text-align: left;
+  }
+
+  .packagesTable td {
+    display: table-cell;
+    padding: 0.65rem 0.6rem;
+    border-bottom: 1px solid var(--color-border-subtle, #f0ece4);
+    text-align: left;
+  }
+
+  .packagesTable td::before {
+    content: none;
+  }
+}
+
+@media (min-width: 840px) {
+  .topHeader {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .middleGrid {
+    grid-template-columns: 1.45fr 1fr;
+    align-items: stretch;
+  }
+}

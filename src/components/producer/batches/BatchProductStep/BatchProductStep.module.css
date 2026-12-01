@@ -1,0 +1,213 @@
+/* ==========================================================================
+   BatchProductStep Component Styles
+   Responsive base product selection table for batch creation (Step 1).
+   ========================================================================== */
+
+.stepSection {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.stepHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-espresso, #18110a);
+}
+
+.stepSubtitle {
+  margin: 0;
+  font-size: var(--font-size-small, 0.875rem);
+  color: var(--color-ash-brown, #63584f);
+}
+
+.cardContainer {
+  padding: 1.25rem;
+  border-radius: 22px;
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.searchWrapper {
+  width: 100%;
+}
+
+.listWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.tableHeader {
+  display: none;
+}
+
+.productRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border-subtle, #f0ece4);
+  border-radius: var(--radius-card, 16px);
+  margin-bottom: 0.75rem;
+  background-color: var(--color-surface-white, #ffffff);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.selectedRow {
+  border-color: #00bfa5;
+  background-color: rgba(0, 191, 165, 0.04);
+}
+
+.identityCell {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.thumbnail {
+  width: 96px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.placeholderThumb {
+  width: 96px;
+  height: 70px;
+  border-radius: 14px;
+  background-color: #f4efe6;
+  color: var(--color-ash-brown, #63584f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.productName {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+  overflow-wrap: break-word;
+}
+
+.unitHint {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-emerald, #1e6f43);
+}
+
+.metaCell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.mobileLabel {
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.actionCell {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chooseButton {
+  width: 100%;
+  min-height: 44px;
+}
+
+.emptyState {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.paginationFooter {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f0ece4;
+}
+
+@media (min-width: 768px) {
+  .cardContainer {
+    padding: 1.75rem 2rem;
+  }
+
+  .toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .searchWrapper {
+    max-width: 320px;
+  }
+
+  .tableHeader {
+    display: grid;
+    grid-template-columns: minmax(240px, 2fr) 1fr 1fr 140px;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-bottom: 1.5px solid #ece7df;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-ash-brown, #63584f);
+    text-align: center;
+  }
+
+  .tableHeader span:first-child {
+    text-align: left;
+    padding-left: 7rem;
+  }
+
+  .productRow {
+    display: grid;
+    grid-template-columns: minmax(240px, 2fr) 1fr 1fr 140px;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0.75rem;
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid #f0ece4;
+    margin-bottom: 0;
+  }
+
+  .mobileLabel {
+    display: none;
+  }
+
+  .metaCell {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .chooseButton {
+    width: auto;
+    min-width: 115px;
+  }
+}

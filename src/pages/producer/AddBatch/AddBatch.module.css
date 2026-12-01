@@ -1,0 +1,70 @@
+/* ==========================================================================
+   AddBatch Page Styles
+   Multi-step batch creation wizard layout.
+   ========================================================================== */
+
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-size-min, 48px);
+  min-height: var(--target-size-min, 48px);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-espresso, #18110a);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.backButton:hover {
+  background-color: rgba(24, 17, 10, 0.06);
+}
+
+.backButton:active {
+  transform: scale(0.95);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--color-emerald, #1e6f43);
+  letter-spacing: -0.02em;
+}
+
+.successOrb {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e040fb 0%, #b388ff 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 0 32px rgba(224, 64, 251, 0.45);
+  margin: 1.5rem auto 1rem;
+}
+
+@media (min-width: 768px) {
+  .pageContainer {
+    padding: 1.75rem 2rem 3.5rem;
+  }
+}

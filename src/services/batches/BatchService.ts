@@ -1,82 +1,281 @@
-import type { AxiosInstance } from 'axios';
+import { createClient } from '@/services/api';
+import { TokenStorage } from '@/services/auth/TokenStorage';
 import type {
+  BatchStatus,
   ProducerBatch,
+  BatchPackage,
   BatchPageResponse,
   SaveBatchPayload,
 } from '@/types/batch/Batch';
-import { MockBatchService } from './MockBatchService';
 
 /**
- * Contract defining producer batch management and query operations.
+ * Contract defining batch persistence and query operations for the producer dashboard.
  */
 export interface BatchServiceInterface {
   getActiveBatchesByProducer(
     producerId: number,
-    pageIndex: number,
+    page: number,
     pageSize: number
   ): Promise<BatchPageResponse>;
   getPastBatchesByProducer(
     producerId: number,
-    pageIndex: number,
+    page: number,
     pageSize: number
   ): Promise<BatchPageResponse>;
   getBatchById(batchId: number): Promise<ProducerBatch>;
-  createBatch(payload: SaveBatchPayload): Promise<number>;
-  updateBatch(batchId: number, payload: SaveBatchPayload): Promise<void>;
+  createBatch(payload: SaveBatchPayload): Promise<ProducerBatch>;
+  updateBatch(batchId: number, payload: SaveBatchPayload): Promise<ProducerBatch>;
   cancelBatch(batchId: number): Promise<void>;
 }
 
+interface BackendBatchSummaryDto {
+  readonly batchId: number;
+  readonly batchName: string;
+  readonly description: string;
+  readonly minimumGoal: number;
+  readonly soldQuantity: number;
+  readonly goalPercentage: number;
+  readonly totalAvailableQuantity: number;
+  readonly packageCount: number;
+  readonly minPackagePrice: number | null;
+  readonly deadline: string;
+  readonly status: string;
+  readonly publicationDate: string;
+  readonly baseProductId: number;
+  readonly baseProductName: string;
+  readonly baseProductImageUrl: string | null;
+  readonly measurementUnit: string;
+  readonly deliveryPointId: number;
+  readonly deliveryPointName: string;
+  readonly deliveryPointCity: string;
+  readonly deliveryPointNeighborhood: string;
+}
+
+interface BackendBatchPageDto {
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalCount: number;
+  readonly items: readonly BackendBatchSummaryDto[];
+}
+
+interface BackendBatchPackageDto {
+  readonly packageId: number;
+  readonly batchId: number;
+  readonly packageName: string;
+  readonly content: string;
+  readonly price: number;
+  readonly availableQuantity: number;
+}
+
+interface BackendBatchDetailDto extends BackendBatchSummaryDto {
+  readonly deliveryPointStreet: string;
+  readonly deliveryPointNumber: string;
+  readonly deliveryPointZipCode: string;
+  readonly deliveryPointReferences: string | null;
+  readonly deliveryPointBusinessHours: string;
+  readonly deliveryPointLatitude: number;
+  readonly deliveryPointLongitude: number;
+  readonly packages: readonly BackendBatchPackageDto[];
+}
+
+const parseBackendUtcDate = (isoDate: string): Date => {
+  const trimmed = isoDate.trim();
+  const hasZone = /([zZ]|[+-]\d{2}:\d{2})$/.test(trimmed);
+  return new Date(hasZone ? trimmed : `${trimmed}Z`);
+};
+
+const formatDisplayDate = (isoDate: string): string => {
+  const parsed = parseBackendUtcDate(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return isoDate;
+  }
+  return parsed.toLocaleDateString('es-MX', {
+    timeZone: 'America/Mexico_City',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+};
+
+const formatDisplayDateTime = (isoDate: string): string => {
+  const parsed = parseBackendUtcDate(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return isoDate;
+  }
+  return parsed.toLocaleString('es-MX', {
+    timeZone: 'America/Mexico_City',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+const isActiveAndNotExpired = (item: BackendBatchSummaryDto): boolean => {
+  const isStatusActive = item.status.trim().toLowerCase() === 'active';
+  const deadlineTime = parseBackendUtcDate(item.deadline).getTime();
+  return isStatusActive && (Number.isNaN(deadlineTime) || deadlineTime > Date.now());
+};
+
+const resolveBatchStatus = (item: BackendBatchSummaryDto): BatchStatus => {
+  const normalized = item.status.trim().toLowerCase();
+  if (normalized === 'confirmed') return 'confirmed';
+  if (normalized === 'completed') return 'completed';
+  if (normalized === 'cancelled') return 'cancelled';
+  if (normalized === 'expired') return 'expired';
+
+  const deadlineTime = parseBackendUtcDate(item.deadline).getTime();
+  if (!Number.isNaN(deadlineTime) && deadlineTime <= Date.now()) {
+    return 'expired';
+  }
+  return 'active';
+};
+
+const mapSummaryToProducerBatch = (dto: BackendBatchSummaryDto): ProducerBatch => {
+  const resolvedStatus = resolveBatchStatus(dto);
+  const isGoalReached =
+    resolvedStatus === 'confirmed' ||
+    resolvedStatus === 'completed' ||
+    Number(dto.goalPercentage) >= 100;
+
+  return {
+    id: dto.batchId,
+    baseProductId: dto.baseProductId,
+    productName: dto.baseProductName,
+    batchName: dto.batchName,
+    description: dto.description,
+    productImageUrl: dto.baseProductImageUrl,
+    currentProgressPercentage: Math.round(Number(dto.goalPercentage) || 0),
+    minimumGoalPercentage: 100,
+    minimumGoalPackages: dto.minimumGoal,
+    startDate: formatDisplayDate(dto.publicationDate),
+    publicationDate: formatDisplayDate(dto.publicationDate),
+    deadline: formatDisplayDateTime(dto.deadline),
+    status: resolvedStatus,
+    goalReached: isGoalReached,
+    deliveryPoint: {
+      id: dto.deliveryPointId,
+      name: dto.deliveryPointName,
+      addressSummary: `Col. ${dto.deliveryPointNeighborhood}, ${dto.deliveryPointCity}`,
+      latitude: 19.5438,
+      longitude: -96.9102,
+    },
+    packages: [],
+  };
+};
+
+const mapDetailToProducerBatch = (dto: BackendBatchDetailDto): ProducerBatch => {
+  const base = mapSummaryToProducerBatch(dto);
+  const mappedPackages: readonly BatchPackage[] = dto.packages.map((pkg) => ({
+    id: pkg.packageId,
+    packageName: pkg.packageName,
+    content: pkg.content,
+    availableQuantity: pkg.availableQuantity,
+    unitPrice: Number(pkg.price),
+  }));
+
+  return {
+    ...base,
+    deliveryPoint: {
+      id: dto.deliveryPointId,
+      name: dto.deliveryPointName,
+      addressSummary: `${dto.deliveryPointStreet} #${dto.deliveryPointNumber}, Col. ${dto.deliveryPointNeighborhood}, ${dto.deliveryPointCity}`,
+      latitude: Number(dto.deliveryPointLatitude),
+      longitude: Number(dto.deliveryPointLongitude),
+    },
+    packages: mappedPackages,
+  };
+};
+
 /**
- * HTTP client implementation ready to connect with the REST API backend.
+ * HTTP implementation of BatchServiceInterface communicating with Tequio.Api (/api/v1/batches).
  */
 export class BatchService implements BatchServiceInterface {
-  private readonly client: AxiosInstance;
+  private readonly apiClient = createClient(new TokenStorage());
 
-  constructor(client: AxiosInstance) {
-    this.client = client;
-  }
-
-  async getActiveBatchesByProducer(
-    producerId: number,
-    pageIndex: number,
+  public async getActiveBatchesByProducer(
+    _producerId: number,
+    page: number,
     pageSize: number
   ): Promise<BatchPageResponse> {
-    const response = await this.client.get<BatchPageResponse>(
-      `/batches/producers/${producerId}/active`,
-      { params: { pageIndex, pageSize } }
-    );
-    return response.data;
+    const response = await this.apiClient.get<BackendBatchPageDto>('/batches/producer', {
+      params: { page: 1, pageSize: 100 },
+    });
+
+    const activeItems = response.data.items
+      .filter(isActiveAndNotExpired)
+      .map(mapSummaryToProducerBatch);
+
+    const startIndex = (page - 1) * pageSize;
+    return {
+      items: activeItems.slice(startIndex, startIndex + pageSize),
+      totalCount: activeItems.length,
+      pageIndex: page,
+      pageSize,
+    };
   }
 
-  async getPastBatchesByProducer(
-    producerId: number,
-    pageIndex: number,
+  public async getPastBatchesByProducer(
+    _producerId: number,
+    page: number,
     pageSize: number
   ): Promise<BatchPageResponse> {
-    const response = await this.client.get<BatchPageResponse>(
-      `/batches/producers/${producerId}/past`,
-      { params: { pageIndex, pageSize } }
+    const response = await this.apiClient.get<BackendBatchPageDto>('/batches/producer', {
+      params: { page: 1, pageSize: 100 },
+    });
+
+    const pastItems = response.data.items
+      .filter((item) => !isActiveAndNotExpired(item))
+      .map(mapSummaryToProducerBatch);
+
+    const startIndex = (page - 1) * pageSize;
+    return {
+      items: pastItems.slice(startIndex, startIndex + pageSize),
+      totalCount: pastItems.length,
+      pageIndex: page,
+      pageSize,
+    };
+  }
+
+  public async getBatchById(batchId: number): Promise<ProducerBatch> {
+    const response = await this.apiClient.get<BackendBatchDetailDto>(`/batches/${batchId}`);
+    return mapDetailToProducerBatch(response.data);
+  }
+
+  public async createBatch(payload: SaveBatchPayload): Promise<ProducerBatch> {
+    const requestBody = {
+      baseProductId: payload.baseProductId,
+      deliveryPointId: payload.deliveryPointId,
+      batchName: payload.batchName,
+      description: payload.description,
+      minimumGoal: payload.minimumGoal,
+      deadline: new Date(payload.deadline).toISOString(),
+      packages: payload.packages.map((pkg) => ({
+        packageName: pkg.packageName,
+        content: pkg.content,
+        price: pkg.price,
+        availableQuantity: pkg.availableQuantity,
+      })),
+    };
+
+    const response = await this.apiClient.post<{ batchId: number }>('/batches', requestBody);
+    return this.getBatchById(response.data.batchId);
+  }
+
+  public async updateBatch(batchId: number, payload: SaveBatchPayload): Promise<ProducerBatch> {
+    const response = await this.apiClient.put<BackendBatchDetailDto>(
+      `/batches/${batchId}`,
+      payload
     );
-    return response.data;
+    return mapDetailToProducerBatch(response.data);
   }
 
-  async getBatchById(batchId: number): Promise<ProducerBatch> {
-    const response = await this.client.get<ProducerBatch>(`/batches/${batchId}`);
-    return response.data;
-  }
-
-  async createBatch(payload: SaveBatchPayload): Promise<number> {
-    const response = await this.client.post<{ batchId: number }>('/batches', payload);
-    return response.data.batchId;
-  }
-
-  async updateBatch(batchId: number, payload: SaveBatchPayload): Promise<void> {
-    await this.client.put(`/batches/${batchId}`, payload);
-  }
-
-  async cancelBatch(batchId: number): Promise<void> {
-    await this.client.patch(`/batches/${batchId}/cancel`);
+  public async cancelBatch(batchId: number): Promise<void> {
+    await this.apiClient.patch(`/batches/${batchId}/cancel`);
   }
 }
 
-export const batchService: BatchServiceInterface = new MockBatchService();
+export const batchService: BatchServiceInterface = new BatchService();
+export default BatchService;

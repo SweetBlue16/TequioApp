@@ -169,7 +169,7 @@ export const BatchDetailCard: React.FC<BatchDetailCardProps> = ({ batch }) => {
           </p>
 
           <div className={styles.deadlineBox}>
-            <span className={styles.deadlineTitle}>Fecha límite de apartado</span>
+            <span className={styles.deadlineTitle}>Fecha y hora límite de apartado</span>
             <div className={styles.deadlineRow}>
               <span className={styles.clockBadge} aria-hidden="true">
                 <Clock size={16} />

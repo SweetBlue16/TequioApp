@@ -163,7 +163,31 @@ export const validateMinimumGoal = (
 };
 
 /**
- * Validates that the batch deadline is a valid future date/time.
+ * Returns the current date and time in Mexico City timezone (America/Mexico_City).
+ */
+export const getMexicoNow = (): Date => {
+  const mexicoDateString = new Date().toLocaleString('en-US', {
+    timeZone: 'America/Mexico_City',
+  });
+  return new Date(mexicoDateString);
+};
+
+/**
+ * Formats the current Mexico City date and time as YYYY-MM-DDTHH:mm for datetime-local inputs.
+ */
+export const getMexicoMinDateTimeLocal = (): string => {
+  const mexicoNow = getMexicoNow();
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  const year = mexicoNow.getFullYear();
+  const month = pad(mexicoNow.getMonth() + 1);
+  const day = pad(mexicoNow.getDate());
+  const hours = pad(mexicoNow.getHours());
+  const minutes = pad(mexicoNow.getMinutes());
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+};
+
+/**
+ * Validates that the batch deadline is strictly in the future according to Mexico City time.
  */
 export const validateBatchDeadline = (deadlineIsoLocal: string): string | null => {
   if (!deadlineIsoLocal.trim()) {
@@ -173,8 +197,9 @@ export const validateBatchDeadline = (deadlineIsoLocal: string): string | null =
   if (Number.isNaN(parsedDate.getTime())) {
     return 'La fecha límite ingresada no es válida.';
   }
-  if (parsedDate.getTime() <= Date.now()) {
-    return 'La fecha límite debe ser posterior a la fecha y hora actual.';
+  const mexicoNow = getMexicoNow();
+  if (parsedDate.getTime() <= mexicoNow.getTime()) {
+    return 'La fecha y hora límite deben ser posteriores a la hora actual en México.';
   }
   return null;
 };

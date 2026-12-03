@@ -7,6 +7,7 @@ import {
   validateBatchDescription,
   validateMinimumGoal,
   validateBatchDeadline,
+  getMexicoMinDateTimeLocal,
 } from '@/utils/batchValidators';
 import styles from './BatchInfoStep.module.css';
 
@@ -30,12 +31,6 @@ export interface BatchInfoStepProps {
   readonly onNext: () => void;
 }
 
-const getMinDateTimeLocal = (): string => {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset() + 5);
-  return now.toISOString().slice(0, 16);
-};
-
 /**
  * Step 2 of batch creation: captures descriptive title, harvest notes,
  * minimum community package goal, and reservation deadline (RN-04).
@@ -56,6 +51,16 @@ export const BatchInfoStep: React.FC<BatchInfoStepProps> = ({
       delete updated[field];
       return updated;
     });
+  };
+
+  const handleDeadlineChange = (newValue: string): void => {
+    onChangeField('deadline', newValue);
+    const deadlineError = validateBatchDeadline(newValue);
+    if (deadlineError) {
+      setErrors((prev) => ({ ...prev, deadline: deadlineError }));
+    } else {
+      clearError('deadline');
+    }
   };
 
   const handleSubmitStep = (event: React.FormEvent): void => {
@@ -153,14 +158,11 @@ export const BatchInfoStep: React.FC<BatchInfoStepProps> = ({
 
             <InputField
               id="batch-deadline"
-              label="Fecha límite de apartado*"
+              label="Fecha y hora límite de apartado*"
               type="datetime-local"
-              min={getMinDateTimeLocal()}
+              min={getMexicoMinDateTimeLocal()}
               value={values.deadline}
-              onChange={(e) => {
-                onChangeField('deadline', e.target.value);
-                clearError('deadline');
-              }}
+              onChange={(e) => handleDeadlineChange(e.target.value)}
               errorMessage={errors.deadline}
             />
           </div>

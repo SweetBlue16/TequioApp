@@ -20,7 +20,7 @@ const ROLE_DEFAULT_ROUTES: Record<number, string> = {
   1: ROUTES.PUBLIC.HOME,
   2: ROUTES.PUBLIC.HOME,
   3: `${ROUTES.ADMIN.ROOT}/`,
-  4: ROUTES.MASTER_ADMIN.ROOT,
+  4: `${ROUTES.ADMIN.ROOT}/`,
 };
 
 export const Login: React.FC = () => {
@@ -121,8 +121,8 @@ export const Login: React.FC = () => {
           <form onSubmit={handleLoginSubmit} noValidate className={styles.inputGroup}>
             <InputField
               type="text"
-              placeholder="Correo electrónico o número de teléfono"
-              aria-label="Correo electrónico o número de teléfono"
+              placeholder="Correo electrónico"
+              aria-label="Correo electrónico"
               value={identifier}
               onChange={(e) => {
                 setIdentifier(e.target.value);

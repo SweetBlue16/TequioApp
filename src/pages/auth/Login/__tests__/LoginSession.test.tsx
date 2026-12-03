@@ -10,8 +10,16 @@ test('login válido guarda sesión y navega al destino protegido', async () => {
   const token = `h.${btoa(JSON.stringify({ sub: '7', roleId: '2', exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`;
   const authService: AuthServiceInterface = {
     login: jest.fn().mockResolvedValue({ token, mensaje: 'ok' }),
-    register: jest.fn(), verify: jest.fn(),
-    resendVerificationCode: jest.fn(), requestPasswordReset: jest.fn(), resetPassword: jest.fn(),
+    register: jest.fn(), 
+    verify: jest.fn(),
+    resendVerificationCode: jest.fn(), 
+    requestPasswordReset: jest.fn(), 
+    resetPassword: jest.fn(),
+    getAdmins: jest.fn(),
+    registerAdmin: jest.fn(),
+    authorizeAdmin: jest.fn(),
+    resendAdminAuthorization: jest.fn(),
+    deleteAdmin: jest.fn(),
   };
   render(
     <AuthServiceProvider authService={authService}>
@@ -23,7 +31,7 @@ test('login válido guarda sesión y navega al destino protegido', async () => {
       </MemoryRouter>
     </AuthServiceProvider>,
   );
-  await userEvent.type(screen.getByPlaceholderText('Correo electrónico o número de teléfono'), 'ana@example.test');
+  await userEvent.type(screen.getByPlaceholderText('Correo electrónico'), 'ana@example.test');
   await userEvent.type(screen.getByPlaceholderText('Contraseña'), 'password123');
   await userEvent.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
   expect(await screen.findByText('Destino privado')).toBeInTheDocument();

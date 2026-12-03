@@ -1,0 +1,144 @@
+/* ==========================================================================
+   AdminAuthorizationModal Component Styles
+   OTP verification dialog for master administrator account authorization.
+   ========================================================================== */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.description {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.targetEmail {
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.codeFieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.otpInput {
+  width: 100%;
+  min-height: var(--target-size-min, 48px);
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1.5px solid #d5cec2;
+  background-color: var(--color-surface-white, #ffffff);
+  color: var(--color-espresso, #18110a);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  text-align: center;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otpInput:focus {
+  outline: none;
+  border-color: var(--color-terracotta, #d9481e);
+  box-shadow: 0 0 0 3px rgba(217, 72, 30, 0.15);
+}
+
+.errorText {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-terracotta, #d9481e);
+}
+
+.resendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.resendHint {
+  font-size: 0.85rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.resendButton {
+  background: transparent;
+  border: none;
+  padding: 0.4rem 0.5rem;
+  min-height: 40px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-terracotta, #d9481e);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.resendButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.footerActions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.cancelButton,
+.confirmButton {
+  width: 100%;
+  min-height: var(--target-size-min, 48px);
+  padding: 0.75rem 1.25rem;
+  border-radius: 14px;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.cancelButton {
+  background-color: #f0ece4;
+  color: var(--color-espresso, #18110a);
+}
+
+.confirmButton {
+  background-color: #00bfa5;
+  color: #ffffff;
+}
+
+.cancelButton:disabled,
+.confirmButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  .footerActions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .cancelButton,
+  .confirmButton {
+    width: auto;
+    min-width: 150px;
+  }
+}

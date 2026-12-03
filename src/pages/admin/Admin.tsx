@@ -16,7 +16,7 @@ interface AdminProps {
  */
 export const Admin: React.FC<AdminProps> = ({ onLogoutNavigationError }) => {
   const navigate = useNavigate();
-  const { profile, logout } = useSession();
+  const { session, profile, logout } = useSession();
 
   const handleLogout = async (): Promise<void> => {
     logout();
@@ -31,7 +31,8 @@ export const Admin: React.FC<AdminProps> = ({ onLogoutNavigationError }) => {
   return (
     <div className={styles.layout}>
       <AdminSidebar
-        userName={profile?.firstName || 'Mi cuenta'}
+        userName={profile?.firstName || undefined}
+        roleId={session?.roleId}
         avatarUrl={profile?.profilePictureUrl || undefined}
         onLogout={handleLogout}
       />

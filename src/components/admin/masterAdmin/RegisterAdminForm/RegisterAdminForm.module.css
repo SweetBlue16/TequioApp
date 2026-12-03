@@ -1,0 +1,62 @@
+/* ==========================================================================
+   RegisterAdminForm Component Styles
+   Multi-step wizard form for registering a new standard administrator.
+   ========================================================================== */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  width: 100%;
+}
+
+.requirementsBox {
+  background-color: #faf7f2;
+  border: 1px solid var(--color-border-subtle, #f0ece4);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.requirementsTitle {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+  margin-bottom: 0.45rem;
+}
+
+.requirementsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.3rem;
+}
+
+.requirementItem {
+  font-size: 0.82rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.requirementMet {
+  color: var(--color-emerald, #1e6f43);
+  font-weight: 600;
+}
+
+.actionsRow {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .requirementsList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .actionsRow {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

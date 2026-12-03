@@ -43,6 +43,11 @@ const authService: AuthServiceInterface = {
   resendVerificationCode: jest.fn(),
   requestPasswordReset: jest.fn(),
   resetPassword: jest.fn(),
+  getAdmins: jest.fn(),
+  registerAdmin: jest.fn(),
+  authorizeAdmin: jest.fn(),
+  resendAdminAuthorization: jest.fn(),
+  deleteAdmin: jest.fn(),
 };
 const mount = (path = '/') =>
   render(
@@ -131,7 +136,7 @@ describe('Admin navigation respects the current session role', () => {
     jest.mocked(authService.login).mockResolvedValue({ token: token(3), mensaje: 'ok' });
     mount('/login');
     await userEvent.type(
-      screen.getByPlaceholderText('Correo electrónico o número de teléfono'),
+      screen.getByPlaceholderText('Correo electrónico'),
       'admin@example.test'
     );
     await userEvent.type(screen.getByPlaceholderText('Contraseña'), 'TEST_PASSWORD_123');

@@ -10,8 +10,17 @@ import { ProtectedRoutes } from '../ProtectedRoutes';
 import { Navbar } from '@/components/layout/Navbar';
 
 const authService: AuthServiceInterface = {
-  login: jest.fn(), register: jest.fn(), verify: jest.fn(),
-  resendVerificationCode: jest.fn(), requestPasswordReset: jest.fn(), resetPassword: jest.fn(),
+  login: jest.fn(), 
+  register: jest.fn(), 
+  verify: jest.fn(),
+  resendVerificationCode: jest.fn(), 
+  requestPasswordReset: jest.fn(), 
+  resetPassword: jest.fn(),
+  getAdmins: jest.fn(),
+  registerAdmin: jest.fn(),
+  authorizeAdmin: jest.fn(),
+  resendAdminAuthorization: jest.fn(),
+  deleteAdmin: jest.fn(),
 };
 const profileService: ProfileServiceInterface = {
   getProfile: jest.fn().mockResolvedValue({ id: 7, firstName: 'Ana', paternalLastName: 'Ruiz', profilePictureUrl: null }),

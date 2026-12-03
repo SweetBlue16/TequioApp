@@ -22,6 +22,11 @@ const authService: AuthServiceInterface = {
   resendVerificationCode: jest.fn(),
   requestPasswordReset: jest.fn(),
   resetPassword: jest.fn(),
+  getAdmins: jest.fn(),
+  registerAdmin: jest.fn(),
+  authorizeAdmin: jest.fn(),
+  resendAdminAuthorization: jest.fn(),
+  deleteAdmin: jest.fn(),
 };
 
 const point: DeliveryPoint = {

@@ -30,6 +30,11 @@ const mockAuthService: AuthServiceInterface = {
   resendVerificationCode: jest.fn<AuthServiceInterface['resendVerificationCode']>(),
   requestPasswordReset: jest.fn<AuthServiceInterface['requestPasswordReset']>(),
   resetPassword: jest.fn<AuthServiceInterface['resetPassword']>(),
+  getAdmins: jest.fn<AuthServiceInterface['getAdmins']>(),
+  registerAdmin: jest.fn<AuthServiceInterface['registerAdmin']>(),
+  authorizeAdmin: jest.fn<AuthServiceInterface['authorizeAdmin']>(),
+  resendAdminAuthorization: jest.fn<AuthServiceInterface['resendAdminAuthorization']>(),
+  deleteAdmin: jest.fn<AuthServiceInterface['deleteAdmin']>(),
 };
 
 /**
@@ -70,7 +75,7 @@ describe('Login Component - Client Validations', () => {
     expect(screen.getByText('Ingresa tu correo electrónico.')).toBeInTheDocument();
 
     // Act
-    const emailInput = screen.getByPlaceholderText('Correo electrónico o número de teléfono');
+    const emailInput = screen.getByPlaceholderText('Correo electrónico');
     await user.type(emailInput, 'usuario@ejemplo.com');
 
     // Assert

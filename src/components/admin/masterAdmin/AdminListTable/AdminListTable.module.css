@@ -1,0 +1,176 @@
+/* ==========================================================================
+   AdminListTable Component Styles
+   Responsive administrator directory: stacked touch cards on mobile (< 768px)
+   and structured multi-column table on tablet/desktop (>= 768px).
+   ========================================================================== */
+
+.tableWrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.tableHeader {
+  display: none;
+}
+
+.rowsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.adminRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 16px;
+  border: 1px solid var(--color-border-subtle, #f0ece4);
+  background-color: var(--color-surface-white, #ffffff);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.adminRow:hover {
+  border-color: rgba(24, 17, 10, 0.16);
+  box-shadow: 0 4px 14px rgba(24, 17, 10, 0.04);
+}
+
+.primaryColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.adminName {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.statusVerified {
+  background-color: #ebf7ee;
+  color: var(--color-emerald, #1e6f43);
+}
+
+.statusPending {
+  background-color: #fff6e0;
+  color: #8a5a00;
+}
+
+.contactColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.emailText {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-espresso, #18110a);
+  word-break: break-word;
+}
+
+.phoneText {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.dateColumn {
+  font-size: 0.88rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.actionsColumn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.authorizeButton,
+.deleteButton {
+  min-height: var(--target-size-min, 48px);
+  padding: 0.5rem 0.95rem;
+  border-radius: 12px;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.authorizeButton {
+  background-color: #00bfa5;
+  color: #ffffff;
+}
+
+.deleteButton {
+  background-color: #fdedec;
+  color: var(--color-terracotta, #d9481e);
+}
+
+.authorizeButton:hover,
+.deleteButton:hover {
+  opacity: 0.9;
+}
+
+.authorizeButton:focus-visible,
+.deleteButton:focus-visible {
+  outline: 2px solid var(--color-espresso, #18110a);
+  outline-offset: 2px;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--color-ash-brown, #63584f);
+  font-size: 0.95rem;
+}
+
+@media (min-width: 768px) {
+  .tableHeader {
+    display: grid;
+    grid-template-columns: 1.4fr 1.4fr 0.9fr 1.2fr;
+    align-items: center;
+    padding: 0 1rem 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border-subtle, #f0ece4);
+    color: var(--color-ash-brown, #63584f);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .adminRow {
+    display: grid;
+    grid-template-columns: 1.4fr 1.4fr 0.9fr 1.2fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .actionsColumn {
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+}

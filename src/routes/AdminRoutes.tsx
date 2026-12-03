@@ -5,6 +5,8 @@ import { AdminWelcome } from '@/components/admin/AdminWelcome';
 import { DeliveryPoints } from '@/pages/admin/DeliveryPoints';
 import { AddDeliveryPoint } from '@/pages/admin/AddDeliveryPoint';
 import { EditDeliveryPoint } from '@/pages/admin/EditDeliveryPoint';
+import { ManageAdmins } from '@/pages/admin/ManageAdmins';
+import { AddAdmin } from '@/pages/admin/AddAdmin';
 
 /**
  * Dedicated sub-router for all administrator dashboard views.
@@ -19,6 +21,8 @@ export const AdminRoutes: React.FC<Readonly<{ onLogoutNavigationError: () => voi
         <Route path="puntos-entrega" element={<DeliveryPoints />} />
         <Route path="puntos-entrega/nuevo" element={<AddDeliveryPoint />} />
         <Route path="puntos-entrega/edicion/:id" element={<EditDeliveryPoint />} />
+        <Route path="administradores" element={<ManageAdmins />} />
+        <Route path="administradores/nuevo" element={<AddAdmin />} />
 
         <Route path="*" element={<Navigate to="" replace />} />
       </Route>

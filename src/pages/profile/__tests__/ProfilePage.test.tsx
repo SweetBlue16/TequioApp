@@ -12,8 +12,17 @@ const profile: UserProfile = {
   profilePictureUrl: 'https://example.test/foto.jpg', isVerified: true, registrationDate: '2025-01-01T00:00:00',
 };
 const authService: AuthServiceInterface = {
-  login: jest.fn(), register: jest.fn(), verify: jest.fn(),
-  resendVerificationCode: jest.fn(), requestPasswordReset: jest.fn(), resetPassword: jest.fn(),
+  login: jest.fn(), 
+  register: jest.fn(), 
+  verify: jest.fn(),
+  resendVerificationCode: jest.fn(), 
+  requestPasswordReset: jest.fn(), 
+  resetPassword: jest.fn(),
+  getAdmins: jest.fn(),
+  registerAdmin: jest.fn(),
+  authorizeAdmin: jest.fn(),
+  resendAdminAuthorization: jest.fn(),
+  deleteAdmin: jest.fn(),
 };
 
 function setup(serviceOverrides: Partial<ProfileServiceInterface> = {}) {

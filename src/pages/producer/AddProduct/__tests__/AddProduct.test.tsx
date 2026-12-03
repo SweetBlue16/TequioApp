@@ -32,8 +32,17 @@ describe('AddProduct', () => {
   function setup(authenticated = true) {
     const context: AuthContextValue = {
       authService: {
-        login: jest.fn(), register: jest.fn(), verify: jest.fn(), resendVerificationCode: jest.fn(),
-        requestPasswordReset: jest.fn(), resetPassword: jest.fn(),
+        login: jest.fn(), 
+        register: jest.fn(), 
+        verify: jest.fn(), 
+        resendVerificationCode: jest.fn(),
+        requestPasswordReset: jest.fn(), 
+        resetPassword: jest.fn(),
+        getAdmins: jest.fn(),
+        registerAdmin: jest.fn(),
+        authorizeAdmin: jest.fn(),
+        resendAdminAuthorization: jest.fn(),
+        deleteAdmin: jest.fn(),
       },
       session: authenticated ? { userId: 7, roleId: 2, token: 'test-token', expiresAt: 4102444800000 } : null,
       isAuthenticated: authenticated, isInitializing: false,

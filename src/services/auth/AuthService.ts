@@ -7,6 +7,11 @@ import type { VerificationRequest } from "@/types/registration/VerificationReque
 import type { AxiosInstance } from "axios";
 import type { ResetPasswordRequest } from "@/types/passwordRecovery/ResetPasswordrequest";
 import type { PasswordRecoveryRequest } from "@/types/passwordRecovery/PasswordRecoveryRequest";
+import type {
+    AdminUser,
+    AuthorizeAdminRequest,
+    RegisterAdminRequest,
+} from "@/types/admin/AdminUser";
 
 export class AuthService implements AuthServiceInterface {
     private readonly serviceBaseUrl = "/auth";
@@ -49,4 +54,39 @@ export class AuthService implements AuthServiceInterface {
         await this.client.post(`${this.serviceBaseUrl}/resend-verification-code`, { email });
     }
 
+    async getAdmins(): Promise<AdminUser[]> {
+        const response = await this.client.get<AdminUser[]>(`${this.serviceBaseUrl}/admins`);
+        return response.data;
+    }
+
+    async registerAdmin(request: RegisterAdminRequest): Promise<{ mensaje: string }> {
+        const response = await this.client.post<{ mensaje: string }>(
+            `${this.serviceBaseUrl}/register-admin`,
+            request
+        );
+        return response.data;
+    }
+
+    async authorizeAdmin(request: AuthorizeAdminRequest): Promise<{ mensaje: string }> {
+        const response = await this.client.post<{ mensaje: string }>(
+            `${this.serviceBaseUrl}/authorize-admin`,
+            request
+        );
+        return response.data;
+    }
+
+    async resendAdminAuthorization(newAdminEmail: string): Promise<{ mensaje: string }> {
+        const response = await this.client.post<{ mensaje: string }>(
+            `${this.serviceBaseUrl}/resend-admin-authorization`,
+            { email: newAdminEmail }
+        );
+        return response.data;
+    }
+
+    async deleteAdmin(adminId: number): Promise<{ mensaje: string }> {
+        const response = await this.client.delete<{ mensaje: string }>(
+            `${this.serviceBaseUrl}/admins/${adminId}`
+        );
+        return response.data;
+    }
 }

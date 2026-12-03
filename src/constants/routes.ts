@@ -36,6 +36,8 @@ export const ROUTES = {
     NEW_DELIVERY_POINT: '/admin/puntos-entrega/nuevo',
     EDIT_DELIVERY_POINT: '/admin/puntos-entrega/edicion/:id',
     AUTHENTICATE_USER: '/admin/autenticacion-usuarios',
+    ADMINS: '/admin/administradores',
+    NEW_ADMIN: '/admin/administradores/nuevo',
   },
   MASTER_ADMIN: {
     ROOT: '/adminMaestro',

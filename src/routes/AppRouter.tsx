@@ -59,26 +59,15 @@ export const AppRouter: React.FC = () => {
         {/*Panel de Vendedor */}
         <Route path="/panel-vendedor/*" element={<ProducerRoutes />} />
 
-        {/* Panel de Administrador */}
-        <Route element={<ProtectedRoutes requiredRoleId={3} />}>
+        {/* Panel de Administrador y Administrador Maestro */}
+        <Route element={<ProtectedRoutes requiredRoleId={[3, 4]} />}>
           <Route
             path="/admin/*"
             element={
               <AdminRoutes onLogoutNavigationError={() => setLogoutNavigationFailed(true)} />
             }
           />
-        </Route>
-
-        {/* Panel de Administrador Maestro */}
-        <Route element={<ProtectedRoutes requiredRoleId={4} />}>
-          <Route
-            path="/adminMaestro/*"
-            element={
-              <div style={{ maxWidth: '1200px', margin: '40px auto', padding: '0 20px' }}>
-                <h1>Panel de Administrador Maestro</h1>
-              </div>
-            }
-          />
+          <Route path="/adminMaestro/*" element={<Navigate to="/admin" replace />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

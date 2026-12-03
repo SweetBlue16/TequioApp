@@ -82,6 +82,7 @@ export const BatchListItem: React.FC<BatchListItemProps> = ({
           <BatchProgressBar
             percentage={batch.currentProgressPercentage}
             goalPercentage={batch.minimumGoalPercentage}
+            goalMarkerPercentage={batch.minimumGoalPercentage}
             showLabel
             size="sm"
           />
@@ -90,7 +91,9 @@ export const BatchListItem: React.FC<BatchListItemProps> = ({
 
       <div className={styles.metaCell}>
         <span className={styles.mobileLabel}>Meta mínima:</span>
-        <span className={styles.cellValue}>{batch.minimumGoalPercentage}%</span>
+        <span className={styles.cellValue}>
+          {batch.minimumGoalPercentage}% ({batch.minimumGoalPackages} paq.)
+        </span>
       </div>
 
       {variant === 'past' && (

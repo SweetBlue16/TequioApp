@@ -34,6 +34,7 @@ export const BatchDetailCard: React.FC<BatchDetailCardProps> = ({ batch }) => {
     (sum, pkg) => sum + pkg.availableQuantity,
     0
   );
+  const goalMarkerLabel = `${batch.minimumGoalPercentage}% (${batch.minimumGoalPackages} paq.)`;
 
   return (
     <OrnamentCard ribbonPosition="center">
@@ -150,8 +151,8 @@ export const BatchDetailCard: React.FC<BatchDetailCardProps> = ({ batch }) => {
               Progreso del lote
             </span>
             <span className={styles.goalCaption}>
-              Meta mínima: <strong>{batch.minimumGoalPercentage}%</strong> (
-              {batch.minimumGoalPackages} paquetes)
+              Meta mínima: <strong>{goalMarkerLabel}</strong> (de {totalPackagesCapacity}{' '}
+              ofertados)
             </span>
           </div>
 
@@ -159,7 +160,8 @@ export const BatchDetailCard: React.FC<BatchDetailCardProps> = ({ batch }) => {
             percentage={batch.currentProgressPercentage}
             goalPercentage={batch.minimumGoalPercentage}
             goalMarkerPercentage={batch.minimumGoalPercentage}
-            showLabel={false}
+            goalMarkerLabel={goalMarkerLabel}
+            showLabel
             size="md"
             fullWidth
           />

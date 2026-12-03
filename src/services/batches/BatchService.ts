@@ -135,6 +135,12 @@ const resolveBatchStatus = (item: BackendBatchSummaryDto): BatchStatus => {
 
 const mapSummaryToProducerBatch = (dto: BackendBatchSummaryDto): ProducerBatch => {
   const resolvedStatus = resolveBatchStatus(dto);
+  const totalOffered = Math.max(dto.totalAvailableQuantity, dto.minimumGoal, 1);
+  const minGoalPct = Math.min(100, Math.round((dto.minimumGoal / totalOffered) * 100));
+  const soldPctOfTotal = Math.min(
+    100,
+    Math.round(((Number(dto.soldQuantity) || 0) / totalOffered) * 100)
+  );
   const isGoalReached =
     resolvedStatus === 'confirmed' ||
     resolvedStatus === 'completed' ||
@@ -147,8 +153,8 @@ const mapSummaryToProducerBatch = (dto: BackendBatchSummaryDto): ProducerBatch =
     batchName: dto.batchName,
     description: dto.description,
     productImageUrl: dto.baseProductImageUrl,
-    currentProgressPercentage: Math.round(Number(dto.goalPercentage) || 0),
-    minimumGoalPercentage: 100,
+    currentProgressPercentage: soldPctOfTotal,
+    minimumGoalPercentage: minGoalPct,
     minimumGoalPackages: dto.minimumGoal,
     startDate: formatDisplayDate(dto.publicationDate),
     publicationDate: formatDisplayDate(dto.publicationDate),

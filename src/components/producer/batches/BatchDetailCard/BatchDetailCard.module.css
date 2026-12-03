@@ -94,7 +94,7 @@
 
 .middleGrid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.15rem;
   min-width: 0;
 }
@@ -109,6 +109,7 @@
   flex-direction: column;
   gap: 0.85rem;
   min-width: 0;
+  overflow: hidden;
 }
 
 .cardHeading {
@@ -120,6 +121,7 @@
 
 .tableScroll {
   width: 100%;
+  min-width: 0;
 }
 
 /* Mobile (< 640px): stacked package cards so nothing overflows horizontally */
@@ -159,6 +161,7 @@
   color: var(--color-ash-brown, #63584f);
   border: none;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .packagesTable td::before {
@@ -318,6 +321,8 @@
 
   .packagesTable {
     display: table;
+    table-layout: fixed;
+    width: 100%;
   }
 
   .packagesTable thead {
@@ -337,22 +342,56 @@
   }
 
   .packagesTable th {
-    padding: 0.55rem 0.6rem;
+    padding: 0.55rem 0.4rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--color-espresso, #18110a);
     border-bottom: 1.5px solid #e5e0d8;
     text-align: left;
+    overflow-wrap: break-word;
   }
 
   .packagesTable td {
     display: table-cell;
-    padding: 0.65rem 0.6rem;
+    padding: 0.65rem 0.4rem;
+    font-size: 0.85rem;
     border-bottom: 1px solid var(--color-border-subtle, #f0ece4);
     text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: middle;
   }
 
   .packagesTable td::before {
     content: none;
+  }
+
+  .packagesTable th:nth-child(1),
+  .packagesTable td:nth-child(1) {
+    width: 24%;
+  }
+
+  .packagesTable th:nth-child(2),
+  .packagesTable td:nth-child(2) {
+    width: 28%;
+  }
+
+  .packagesTable th:nth-child(3),
+  .packagesTable td:nth-child(3) {
+    width: 14%;
+    text-align: center;
+  }
+
+  .packagesTable th:nth-child(4),
+  .packagesTable td:nth-child(4) {
+    width: 17%;
+    text-align: right;
+  }
+
+  .packagesTable th:nth-child(5),
+  .packagesTable td:nth-child(5) {
+    width: 17%;
+    text-align: right;
   }
 }
 
@@ -364,7 +403,7 @@
   }
 
   .middleGrid {
-    grid-template-columns: 1.45fr 1fr;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     align-items: stretch;
   }
 }

@@ -2,94 +2,84 @@ import React from 'react';
 import styles from './BatchProgressBar.module.css';
 
 export interface BatchProgressBarProps {
-  /** Current accumulated reservation percentage (0 to 100). */
+  /** Current progress percentage (0 - 100). */
   readonly percentage: number;
-  /** Target minimum goal percentage used to compute color proximity (default 100). */
+  /** Minimum goal percentage threshold marker (0 - 100). */
   readonly goalPercentage?: number;
-  /** Optional minimum goal threshold marker (0 to 100), displayed on detail views. */
+  /** Explicit override for the goal marker position (0 - 100). */
   readonly goalMarkerPercentage?: number;
-  /** Whether to show the "Barra de progreso" caption above the track. */
+  /** Optional text rendered above the goal marker (e.g. "59% (20 paq.)"). */
+  readonly goalMarkerLabel?: string;
+  /** Shows the numeric percentage inside/beside the track. */
   readonly showLabel?: boolean;
-  /** Track height variant. */
+  /** Compact size for table rows vs standard size for detail view. */
   readonly size?: 'sm' | 'md';
-  /** Expands the progress bar to fill its parent container width. */
+  /** Expands container width to 100% instead of capping at 320px. */
   readonly fullWidth?: boolean;
 }
 
-type ProgressTone = 'low' | 'medium' | 'high';
-
-const resolveProgressTone = (percentage: number, goalPercentage: number): ProgressTone => {
-  if (goalPercentage <= 0) {
-    return 'high';
-  }
-  const ratio = percentage / goalPercentage;
-  if (ratio < 0.5) {
-    return 'low';
-  }
-  if (ratio < 0.9) {
-    return 'medium';
-  }
-  return 'high';
+const resolveFillClass = (percentage: number, goalPercentage: number): string => {
+  if (percentage >= goalPercentage) return styles.fillHigh;
+  if (percentage >= goalPercentage * 0.5) return styles.fillMedium;
+  return styles.fillLow;
 };
 
 /**
- * Renders the horizontal progress bar whose color shifts dynamically from red to orange
- * to green as batch reservations approach the minimum goal.
+ * Progress bar with dynamic color gradient and minimum community goal marker.
  */
 export const BatchProgressBar: React.FC<BatchProgressBarProps> = ({
   percentage,
   goalPercentage = 100,
   goalMarkerPercentage,
+  goalMarkerLabel,
   showLabel = true,
-  size = 'sm',
+  size = 'md',
   fullWidth = false,
 }) => {
-  const clampedPercentage = Math.min(100, Math.max(0, Math.round(percentage)));
-  const clampedMarker =
-    goalMarkerPercentage !== undefined
-      ? Math.min(100, Math.max(0, Math.round(goalMarkerPercentage)))
-      : undefined;
-
-  const tone = resolveProgressTone(clampedPercentage, goalPercentage);
-
-  const toneClassMap: Record<ProgressTone, string> = {
-    low: styles.fillLow,
-    medium: styles.fillMedium,
-    high: styles.fillHigh,
-  };
+  const clampedProgress = Math.max(0, Math.min(100, percentage));
+  const clampedGoal = Math.max(
+    0,
+    Math.min(100, goalMarkerPercentage ?? goalPercentage)
+  );
+  const fillClass = resolveFillClass(clampedProgress, clampedGoal);
+  const isLabelInside = clampedProgress >= 18;
 
   return (
-    <div className={`${styles.wrapper} ${fullWidth ? styles.fullWidth : ''}`.trim()}>
-      {showLabel && <span className={styles.label}>Barra de progreso</span>}
-
+    <div
+      className={`${styles.wrapper} ${fullWidth ? styles.fullWidth : ''} ${
+        goalMarkerLabel ? styles.wrapperWithMarkerLabel : ''
+      }`}
+    >
       <div
-        className={`${styles.track} ${size === 'md' ? styles.trackMd : styles.trackSm}`}
+        className={`${styles.track} ${size === 'sm' ? styles.trackSm : styles.trackMd}`}
         role="progressbar"
-        aria-valuenow={clampedPercentage}
+        aria-valuenow={clampedProgress}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`Progreso del lote: ${clampedPercentage}%`}
       >
         <div
-          className={`${styles.fill} ${toneClassMap[tone]}`}
-          style={{ width: `${clampedPercentage}%` }}
+          className={`${styles.fill} ${fillClass}`}
+          style={{ width: `${Math.max(clampedProgress, clampedProgress > 0 ? 4 : 3)}%` }}
         >
-          {clampedPercentage >= 18 && (
-            <span className={styles.percentageText}>{clampedPercentage}%</span>
+          {showLabel && isLabelInside && (
+            <span className={styles.percentageText}>{clampedProgress}%</span>
           )}
         </div>
 
-        {clampedPercentage < 18 && (
-          <span className={styles.percentageTextOutside}>{clampedPercentage}%</span>
+        {showLabel && !isLabelInside && (
+          <span className={styles.percentageTextOutside}>{clampedProgress}%</span>
         )}
 
-        {clampedMarker !== undefined && (
-          <span
+        {clampedGoal > 0 && clampedGoal <= 100 && (
+          <div
             className={styles.goalMarker}
-            style={{ left: `${clampedMarker}%` }}
-            title={`Meta mínima: ${clampedMarker}%`}
-            aria-hidden="true"
-          />
+            style={{ left: `${clampedGoal}%` }}
+            title={`Meta mínima: ${clampedGoal}%`}
+          >
+            {goalMarkerLabel && (
+              <span className={styles.goalMarkerTag}>{goalMarkerLabel}</span>
+            )}
+          </div>
         )}
       </div>
     </div>

@@ -10,6 +10,10 @@
   max-width: 100%;
 }
 
+.wrapperWithMarkerLabel {
+  padding-top: 1.5rem;
+}
+
 .label {
   font-size: 0.82rem;
   font-weight: 700;
@@ -24,10 +28,12 @@
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
   display: flex;
   align-items: center;
+  overflow: visible;
 }
 
 .trackSm {
   height: 20px;
+  width: calc(100% - 2.75rem);
 }
 
 .trackMd {
@@ -80,6 +86,18 @@
   line-height: 1;
 }
 
+.trackSm .percentageText,
+.trackSm .percentageTextOutside {
+  position: absolute;
+  left: calc(100% + 0.45rem);
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 0;
+  color: var(--color-espresso, #18110a);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .trackMd .percentageTextOutside {
   color: #18110a;
 }
@@ -93,4 +111,21 @@
   background-color: var(--color-terracotta, #d9481e);
   box-shadow: 0 1px 4px rgba(217, 72, 30, 0.45);
   transform: translateX(-50%);
+  z-index: 3;
+}
+
+.goalMarkerTag {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--color-terracotta, #d9481e);
+  background-color: #fff8f2;
+  border: 1px solid #f5c6a5;
+  padding: 2px 7px;
+  border-radius: 7px;
+  box-shadow: 0 1px 3px rgba(24, 17, 10, 0.08);
 }

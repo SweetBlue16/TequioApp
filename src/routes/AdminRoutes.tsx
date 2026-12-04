@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { Admin } from '@/pages/admin/Admin';
 import { AdminWelcome } from '@/components/admin/AdminWelcome';
 import { DeliveryPoints } from '@/pages/admin/DeliveryPoints';
@@ -17,6 +18,7 @@ export const AdminRoutes: React.FC<Readonly<{ onLogoutNavigationError: () => voi
   return (
     <Routes>
       <Route element={<Admin onLogoutNavigationError={onLogoutNavigationError} />}>
+        <Route path="perfil" element={<ProfilePage />} />
         <Route index element={<AdminWelcome />} />
         <Route path="puntos-entrega" element={<DeliveryPoints />} />
         <Route path="puntos-entrega/nuevo" element={<AddDeliveryPoint />} />

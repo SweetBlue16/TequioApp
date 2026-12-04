@@ -21,7 +21,7 @@
   gap: 1rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .container {
     padding: 0 var(--container-padding-desktop);
     height: 72px;
@@ -65,7 +65,7 @@
   gap: 1.5rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .navLinks {
     display: flex;
   }
@@ -95,6 +95,9 @@
   font-weight: 700;
   color: var(--color-espresso);
   white-space: nowrap;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .logoutButton {
@@ -150,7 +153,7 @@
   padding: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .mobileToggle {
     display: none;
   }
@@ -167,7 +170,7 @@
   box-shadow: var(--shadow-subtle);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .mobileDrawer {
     display: none;
   }

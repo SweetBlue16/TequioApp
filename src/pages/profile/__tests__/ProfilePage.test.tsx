@@ -25,9 +25,9 @@ const authService: AuthServiceInterface = {
   deleteAdmin: jest.fn(),
 };
 
-function setup(serviceOverrides: Partial<ProfileServiceInterface> = {}) {
+function setup(serviceOverrides: Partial<ProfileServiceInterface> = {}, roleId = 1) {
   const storage = new TokenStorage();
-  storage.setToken(`h.${btoa(JSON.stringify({ sub: '7', roleId: '1', exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`);
+  storage.setToken(`h.${btoa(JSON.stringify({ sub: '7', roleId, exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`);
   const service: ProfileServiceInterface = {
     getProfile: jest.fn().mockResolvedValue(profile),
     updateProfile: jest.fn().mockResolvedValue(undefined),
@@ -40,6 +40,14 @@ function setup(serviceOverrides: Partial<ProfileServiceInterface> = {}) {
   return service;
 }
 
+async function openEditor() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Editar perfil' }));
+}
+
+async function openPhoto() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Cambiar fotografía' }));
+}
+
 beforeEach(() => {
   localStorage.clear();
   URL.createObjectURL = jest.fn(() => 'blob:preview');
@@ -48,7 +56,7 @@ beforeEach(() => {
 
 test('GET muestra perfil y fotografía guardada', async () => {
   setup();
-  expect(await screen.findByDisplayValue('Ana')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Ana Ruiz' })).toBeInTheDocument();
   expect(screen.getByText('ana@example.test')).toBeInTheDocument();
   expect(screen.getByAltText('Foto de Ana')).toHaveAttribute('src', profile.profilePictureUrl);
 });
@@ -61,7 +69,8 @@ test('GET fallido muestra reintento sin datos falsos', async () => {
 
 test('valida obligatorios antes de PUT y envía campos editables tras corregir', async () => {
   const service = setup();
-  const firstName = await screen.findByDisplayValue('Ana');
+  await openEditor();
+  const firstName = screen.getByDisplayValue('Ana');
   await userEvent.clear(firstName);
   await userEvent.type(firstName, '   ');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
@@ -77,7 +86,8 @@ test('error PUT conserva formulario y fotografía anterior', async () => {
   const service = setup({ updateProfile: jest.fn().mockRejectedValue({
     isAxiosError: true, response: { status: 500, data: { error: 'Error al actualizar.' } },
   }) });
-  const firstName = await screen.findByDisplayValue('Ana');
+  await openEditor();
+  const firstName = screen.getByDisplayValue('Ana');
   await userEvent.clear(firstName);
   await userEvent.type(firstName, 'Elena');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
@@ -86,12 +96,12 @@ test('error PUT conserva formulario y fotografía anterior', async () => {
   expect(screen.getByLabelText('Nombre *')).toHaveValue('Elena');
   expect(service.updateProfile).toHaveBeenCalledTimes(1);
   expect(service.getProfile).toHaveBeenCalledTimes(1);
-  expect(screen.getByAltText('Foto de Ana')).toHaveAttribute('src', profile.profilePictureUrl);
+  expect(within(screen.getByRole('dialog')).getByAltText('Foto de Ana')).toHaveAttribute('src', profile.profilePictureUrl);
 });
 
 test('imagen válida se sube y después se asocia; tipo inválido no llama la API', async () => {
   const service = setup();
-  await screen.findByDisplayValue('Ana');
+  await openPhoto();
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
   fireEvent.change(input, { target: { files: [new File(['x'], 'bad.gif', { type: 'image/gif' })] } });
   expect(screen.getByRole('alert')).toHaveTextContent('Formato no permitido. Solo se aceptan imágenes JPG, PNG o WebP.');
@@ -107,7 +117,7 @@ test('imagen válida se sube y después se asocia; tipo inválido no llama la AP
 
 test('fallo de asociación mantiene foto previa', async () => {
   const service = setup({ updatePicture: jest.fn().mockRejectedValue(new Error('offline')) });
-  await screen.findByDisplayValue('Ana');
+  await openPhoto();
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
   fireEvent.change(input, { target: { files: [new File(['image'], 'foto.png', { type: 'image/png' })] } });
   await userEvent.click(screen.getByRole('button', { name: 'Guardar fotografía' }));
@@ -121,7 +131,7 @@ test('fallo de asociación mantiene foto previa', async () => {
 
 test('imagen mayor de 5 MiB se rechaza antes de la API', async () => {
   const service = setup();
-  await screen.findByDisplayValue('Ana');
+  await openPhoto();
   const large = new File(['x'], 'grande.png', { type: 'image/png' });
   Object.defineProperty(large, 'size', { value: 5 * 1024 * 1024 + 1 });
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
@@ -138,7 +148,7 @@ describe('ProfilePage validation and submission', () => {
   ])('should block updates when %s contains %j', async (label, value, message) => {
     const user = userEvent.setup();
     const service = setup();
-    await screen.findByDisplayValue('Ana');
+    await openEditor();
     const input = screen.getByLabelText(label);
     await user.clear(input);
     if (value) await user.type(input, value);
@@ -154,7 +164,7 @@ describe('ProfilePage validation and submission', () => {
   it.each(['', '2999-01-01', '2023-02-29'])(
     'should reject an empty, future or invalid birth date: %j', async (value) => {
       const service = setup();
-      await screen.findByDisplayValue('Ana');
+      await openEditor();
       const input = screen.getByLabelText('Fecha de nacimiento *');
       // Native date inputs do not support userEvent.type consistently in JSDOM.
       fireEvent.change(input, { target: { value } });
@@ -175,7 +185,7 @@ describe('ProfilePage validation and submission', () => {
   ])('should reject %s above its maximum length', async (label, max, prefix) => {
     const user = userEvent.setup();
     const service = setup();
-    await screen.findByDisplayValue('Ana');
+    await openEditor();
     const input = screen.getByLabelText(label);
     await user.clear(input);
     await user.click(input);
@@ -189,7 +199,7 @@ describe('ProfilePage validation and submission', () => {
   it('should accept all fields at their maximum lengths', async () => {
     const user = userEvent.setup();
     const service = setup();
-    await screen.findByDisplayValue('Ana');
+    await openEditor();
     for (const [label, length] of [
       ['Nombre *', 100], ['Apellido paterno *', 100], ['Apellido materno', 100],
       ['Teléfono', 20], ['Localidad', 100],
@@ -201,7 +211,7 @@ describe('ProfilePage validation and submission', () => {
     }
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Perfil actualizado correctamente.');
+    expect(await screen.findByRole('dialog', { name: 'Tu perfil ha sido actualizado.' })).toBeInTheDocument();
     expect(service.updateProfile).toHaveBeenCalledTimes(1);
     expect(service.updateProfile).toHaveBeenCalledWith(expect.objectContaining({
       firstName: 'a'.repeat(100), paternalLastName: 'a'.repeat(100),
@@ -212,7 +222,7 @@ describe('ProfilePage validation and submission', () => {
   it.each([false, true])('should trim fields and normalize optional values before updating (filled: %s)', async (filled) => {
     const user = userEvent.setup();
     const service = setup();
-    await screen.findByDisplayValue('Ana');
+    await openEditor();
     for (const [label, value] of [
       ['Nombre *', ' Ana María '], ['Apellido paterno *', ' Ruiz '],
       ['Apellido materno', filled ? ' Pérez ' : '   '],
@@ -242,7 +252,7 @@ describe('ProfilePage validation and submission', () => {
 
   it('should show an error Toast and skip association when photo upload fails', async () => {
     const service = setup({ uploadImage: jest.fn().mockRejectedValue(new Error('upload failed')) });
-    await screen.findByDisplayValue('Ana');
+    await openPhoto();
     fireEvent.drop(screen.getByRole('button', { name: /Clic para subir/ }), {
       dataTransfer: { files: [new File(['photo'], 'foto.png', { type: 'image/png' })] },
     });
@@ -262,26 +272,23 @@ describe('ProfilePage validation and submission', () => {
     let resolveUpdate!: () => void;
     const pending = new Promise<void>((resolve) => { resolveUpdate = resolve; });
     const service = setup({ updateProfile: jest.fn().mockReturnValue(pending) });
-    await screen.findByDisplayValue('Ana');
-    fireEvent.drop(screen.getByRole('button', { name: /Clic para subir/ }), {
-      dataTransfer: { files: [new File(['photo'], 'foto.png', { type: 'image/png' })] },
-    });
+    await openEditor();
     const save = screen.getByRole('button', { name: 'Guardar cambios' });
     await userEvent.dblClick(save);
 
     expect(save).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Guardar fotografía' })).toBeDisabled();
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cambiar fotografía' })).toBeDisabled();
     expect(service.updateProfile).toHaveBeenCalledTimes(1);
     expect(service.uploadImage).not.toHaveBeenCalled();
     await act(async () => { resolveUpdate(); await pending; });
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeEnabled());
+    expect(await screen.findByRole('dialog', { name: 'Tu perfil ha sido actualizado.' })).toBeInTheDocument();
   });
 
   it('should prevent duplicate uploads and updates until the photo is associated', async () => {
     let resolveAssociation!: () => void;
     const pending = new Promise<void>((resolve) => { resolveAssociation = resolve; });
     const service = setup({ updatePicture: jest.fn().mockReturnValue(pending) });
-    await screen.findByDisplayValue('Ana');
+    await openPhoto();
     fireEvent.drop(screen.getByRole('button', { name: /Clic para subir/ }), {
       dataTransfer: { files: [new File(['photo'], 'foto.png', { type: 'image/png' })] },
     });
@@ -289,11 +296,34 @@ describe('ProfilePage validation and submission', () => {
     await userEvent.dblClick(savePhoto);
 
     expect(savePhoto).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument();
     expect(service.uploadImage).toHaveBeenCalledTimes(1);
     expect(service.updatePicture).toHaveBeenCalledTimes(1);
     expect(service.updateProfile).not.toHaveBeenCalled();
     await act(async () => { resolveAssociation(); await pending; });
-    expect(await screen.findByRole('status')).toHaveTextContent('Fotografía actualizada correctamente.');
+    expect(await screen.findByRole('dialog', { name: 'Fotografía actualizada correctamente.' })).toBeInTheDocument();
   });
+});
+
+it.each([
+  [1, 'Comprador', 'C'], [2, 'Vendedor', 'V'],
+  [3, 'Administrador', 'A'], [4, 'Administrador Maestro', 'AM'],
+] as const)('shows the correct profile and saves changes for role %i', async (roleId, label, initials) => {
+  const service = setup({}, roleId);
+  const badge = await screen.findByRole('img', { name: label });
+  expect(badge).toHaveTextContent(initials);
+  const account = within(screen.getByRole('region', { name: 'Datos de cuenta' }));
+  expect(account.getAllByRole('term').map(term => term.textContent)).toEqual([
+    'Correo electrónico', 'Estado', 'Registro',
+  ]);
+  expect(account.queryByText(String(profile.id))).not.toBeInTheDocument();
+  expect(Boolean(badge.closest('.decorated'))).toBe(roleId <= 2);
+  await openEditor();
+  await userEvent.clear(screen.getByLabelText('Nombre *'));
+  await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+  expect(service.updateProfile).not.toHaveBeenCalled();
+  await openEditor();
+  expect(screen.getByLabelText('Nombre *')).toHaveValue('Ana');
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  expect(await screen.findByRole('dialog', { name: 'Tu perfil ha sido actualizado.' })).toBeInTheDocument();
 });

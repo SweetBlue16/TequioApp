@@ -6,10 +6,13 @@ import type {
   BatchPackage,
   BatchPageResponse,
   SaveBatchPayload,
+  PublicCatalogBatch,
+  PublicBatchFilter,
+  PublicBatchPageResponse,
 } from '@/types/batch/Batch';
 
 /**
- * Contract defining batch persistence and query operations for the producer dashboard.
+ * Contract defining batch persistence and query operations for producer and public views.
  */
 export interface BatchServiceInterface {
   getActiveBatchesByProducer(
@@ -22,6 +25,10 @@ export interface BatchServiceInterface {
     page: number,
     pageSize: number
   ): Promise<BatchPageResponse>;
+  getPublicActiveBatches(
+    filter: PublicBatchFilter,
+    signal?: AbortSignal
+  ): Promise<PublicBatchPageResponse>;
   getBatchById(batchId: number): Promise<ProducerBatch>;
   createBatch(payload: SaveBatchPayload): Promise<ProducerBatch>;
   updateBatch(batchId: number, payload: SaveBatchPayload): Promise<ProducerBatch>;
@@ -43,8 +50,13 @@ interface BackendBatchSummaryDto {
   readonly publicationDate: string;
   readonly baseProductId: number;
   readonly baseProductName: string;
+  readonly baseProductShortDescription?: string;
   readonly baseProductImageUrl: string | null;
   readonly measurementUnit: string;
+  readonly categoryId?: number;
+  readonly categoryName?: string;
+  readonly producerId?: number;
+  readonly producerName?: string;
   readonly deliveryPointId: number;
   readonly deliveryPointName: string;
   readonly deliveryPointCity: string;
@@ -133,6 +145,44 @@ const resolveBatchStatus = (item: BackendBatchSummaryDto): BatchStatus => {
   return 'active';
 };
 
+const mapSummaryToPublicCatalogBatch = (dto: BackendBatchSummaryDto): PublicCatalogBatch => {
+  const totalOffered = Math.max(dto.totalAvailableQuantity, dto.minimumGoal, 1);
+  const minGoalPct = Math.min(100, Math.round((dto.minimumGoal / totalOffered) * 100));
+  const soldPctOfTotal = Math.min(
+    100,
+    Math.round(((Number(dto.soldQuantity) || 0) / totalOffered) * 100)
+  );
+
+  return {
+    id: dto.batchId,
+    batchName: dto.batchName,
+    description: dto.description,
+    minimumGoal: dto.minimumGoal,
+    soldQuantity: dto.soldQuantity,
+    goalPercentage: Number(dto.goalPercentage) || 0,
+    totalAvailableQuantity: dto.totalAvailableQuantity,
+    packageCount: dto.packageCount,
+    minPackagePrice: dto.minPackagePrice !== null ? Number(dto.minPackagePrice) : null,
+    deadline: dto.deadline,
+    publicationDate: dto.publicationDate,
+    baseProductId: dto.baseProductId,
+    baseProductName: dto.baseProductName,
+    baseProductShortDescription: dto.baseProductShortDescription ?? dto.description,
+    baseProductImageUrl: dto.baseProductImageUrl,
+    measurementUnit: dto.measurementUnit,
+    categoryId: dto.categoryId ?? 0,
+    categoryName: dto.categoryName ?? '',
+    producerId: dto.producerId ?? 0,
+    producerName: dto.producerName ?? 'Productor local',
+    deliveryPointId: dto.deliveryPointId,
+    deliveryPointName: dto.deliveryPointName,
+    deliveryPointCity: dto.deliveryPointCity,
+    deliveryPointNeighborhood: dto.deliveryPointNeighborhood,
+    currentProgressPercentage: soldPctOfTotal,
+    minimumGoalPercentage: minGoalPct,
+  };
+};
+
 const mapSummaryToProducerBatch = (dto: BackendBatchSummaryDto): ProducerBatch => {
   const resolvedStatus = resolveBatchStatus(dto);
   const totalOffered = Math.max(dto.totalAvailableQuantity, dto.minimumGoal, 1);
@@ -200,6 +250,29 @@ const mapDetailToProducerBatch = (dto: BackendBatchDetailDto): ProducerBatch => 
  */
 export class BatchService implements BatchServiceInterface {
   private readonly apiClient = createClient(new TokenStorage());
+
+  public async getPublicActiveBatches(
+    filter: PublicBatchFilter,
+    signal?: AbortSignal
+  ): Promise<PublicBatchPageResponse> {
+    const response = await this.apiClient.get<BackendBatchPageDto>('/batches', {
+      params: {
+        categoryId: filter.categoryId,
+        search: filter.search?.trim() || undefined,
+        deliveryPointId: filter.deliveryPointId,
+        page: filter.page ?? 1,
+        pageSize: filter.pageSize ?? 12,
+      },
+      signal,
+    });
+
+    return {
+      items: response.data.items.map(mapSummaryToPublicCatalogBatch),
+      totalCount: response.data.totalCount,
+      pageIndex: response.data.page,
+      pageSize: response.data.pageSize,
+    };
+  }
 
   public async getActiveBatchesByProducer(
     _producerId: number,
@@ -271,9 +344,25 @@ export class BatchService implements BatchServiceInterface {
   }
 
   public async updateBatch(batchId: number, payload: SaveBatchPayload): Promise<ProducerBatch> {
+    const requestBody = {
+      baseProductId: payload.baseProductId,
+      deliveryPointId: payload.deliveryPointId,
+      batchName: payload.batchName,
+      description: payload.description,
+      minimumGoal: payload.minimumGoal,
+      deadline: new Date(payload.deadline).toISOString(),
+      packages: payload.packages.map((pkg) => ({
+        packageId: pkg.packageId ?? null,
+        packageName: pkg.packageName,
+        content: pkg.content,
+        price: pkg.price,
+        availableQuantity: pkg.availableQuantity,
+      })),
+    };
+
     const response = await this.apiClient.put<BackendBatchDetailDto>(
       `/batches/${batchId}`,
-      payload
+      requestBody
     );
     return mapDetailToProducerBatch(response.data);
   }

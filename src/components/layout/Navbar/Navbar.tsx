@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { PRODUCT_CATEGORIES_TREE } from '@/constants/categories';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { ColorBar } from '@/components/common/ColorBar';
@@ -13,6 +14,39 @@ import styles from './Navbar.module.css';
 
 export const Navbar: React.FC = () => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleCategoriesMouseEnter = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setIsCategoriesOpen(true);
+  };
+
+  const handleCategoriesMouseLeave = () => {
+    closeTimerRef.current = setTimeout(() => {
+      setIsCategoriesOpen(false);
+    }, 150);
+  };
+
+  const closeCategoriesMenu = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setIsCategoriesOpen(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
   const { session, profile, logout } = useSession();
   const navigate = useNavigate();
   const [navigationError, setNavigationError] = useState(false);
@@ -24,6 +58,7 @@ export const Navbar: React.FC = () => {
 
   const handleLogout = async () => {
     closeMobile();
+    closeCategoriesMenu();
     logout();
     try {
       await navigate(ROUTES.PUBLIC.HOME, { replace: true });
@@ -56,7 +91,51 @@ export const Navbar: React.FC = () => {
 
         <div className={styles.navSection}>
           <nav className={styles.navLinks} aria-label="Navegación principal">
-            <NavTextButton label="Categorías" to={ROUTES.PUBLIC.CATALOG} />
+            <div
+              className={styles.categoriesWrapper}
+              onMouseEnter={handleCategoriesMouseEnter}
+              onMouseLeave={handleCategoriesMouseLeave}
+            >
+              <NavTextButton
+                label="Categorías"
+                to={ROUTES.PUBLIC.CATALOG}
+                onClick={closeCategoriesMenu}
+              />
+
+              {isCategoriesOpen && (
+                <div
+                  className={styles.categoriesDropdown}
+                  role="region"
+                  aria-label="Lista rápida de categorías"
+                >
+                  <div className={styles.dropdownHeader}>
+                    <span className={styles.dropdownTitle}>Categorías</span>
+                  </div>
+
+                  <ul className={styles.categoryList}>
+                    {PRODUCT_CATEGORIES_TREE.map((category) => (
+                      <li key={category.id}>
+                        <Link
+                          to={`${ROUTES.PUBLIC.CATALOG}?categoria=${category.slug}`}
+                          className={styles.categoryItem}
+                          onClick={closeCategoriesMenu}
+                        >
+                          <span className={styles.categoryIconWrapper} aria-hidden="true">
+                            <img
+                              src={category.iconSrc}
+                              alt=""
+                              className={styles.categoryIcon}
+                            />
+                          </span>
+                          <span className={styles.categoryLabel}>{category.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
             {session && (
               <>
                 <NavTextButton label="Mis compras" to={ROUTES.BUYER.MY_PURCHASES} />

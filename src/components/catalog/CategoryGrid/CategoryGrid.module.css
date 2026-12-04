@@ -1,0 +1,118 @@
+.wrapper {
+  width: 100%;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.header {
+  margin-bottom: 1.75rem;
+  text-align: left;
+}
+
+.title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+  font-weight: 800;
+  color: var(--color-espresso, #18110a);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-ash-brown, #63584f);
+  line-height: 1.45;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background-color: var(--color-surface-white, #ffffff);
+  border: 1px solid var(--color-border-subtle, #f0ece4);
+  border-radius: 20px;
+  padding: 1.5rem 1.25rem;
+  min-height: 220px;
+  box-shadow: 0 4px 16px rgba(24, 17, 10, 0.06);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  font-family: inherit;
+  color: var(--color-espresso, #18110a);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(24, 17, 10, 0.12);
+  border-color: var(--color-terracotta, #d9481e);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--color-terracotta, #d9481e);
+  outline-offset: 2px;
+}
+
+.iconCircle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-color: #faf6f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
+  border: 1px solid rgba(24, 17, 10, 0.06);
+}
+
+.iconImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardTitle {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--color-espresso, #18110a);
+}
+
+.subcategoriesHint {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--color-ash-brown, #63584f);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

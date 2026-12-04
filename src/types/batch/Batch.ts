@@ -62,6 +62,7 @@ export interface BatchPageResponse {
  * Payload for creating a new closed package inside a batch form.
  */
 export interface CreateBatchPackagePayload {
+  readonly packageId?: number;
   readonly packageName: string;
   readonly content: string;
   readonly price: number;
@@ -79,4 +80,57 @@ export interface SaveBatchPayload {
   readonly minimumGoal: number;
   readonly deadline: string;
   readonly packages: readonly CreateBatchPackagePayload[];
+}
+
+/**
+ * Public catalog representation of an active batch returned by GET /api/v1/batches.
+ */
+export interface PublicCatalogBatch {
+  readonly id: number;
+  readonly batchName: string;
+  readonly description: string;
+  readonly minimumGoal: number;
+  readonly soldQuantity: number;
+  readonly goalPercentage: number;
+  readonly totalAvailableQuantity: number;
+  readonly packageCount: number;
+  readonly minPackagePrice: number | null;
+  readonly deadline: string;
+  readonly publicationDate: string;
+  readonly baseProductId: number;
+  readonly baseProductName: string;
+  readonly baseProductShortDescription: string;
+  readonly baseProductImageUrl: string | null;
+  readonly measurementUnit: string;
+  readonly categoryId: number;
+  readonly categoryName: string;
+  readonly producerId: number;
+  readonly producerName: string;
+  readonly deliveryPointId: number;
+  readonly deliveryPointName: string;
+  readonly deliveryPointCity: string;
+  readonly deliveryPointNeighborhood: string;
+  readonly currentProgressPercentage: number;
+  readonly minimumGoalPercentage: number;
+}
+
+/**
+ * Filter parameters for querying active public batches.
+ */
+export interface PublicBatchFilter {
+  readonly categoryId?: number;
+  readonly search?: string;
+  readonly deliveryPointId?: number;
+  readonly page?: number;
+  readonly pageSize?: number;
+}
+
+/**
+ * Paginated response contract for public active batch listings.
+ */
+export interface PublicBatchPageResponse {
+  readonly items: readonly PublicCatalogBatch[];
+  readonly totalCount: number;
+  readonly pageIndex: number;
+  readonly pageSize: number;
 }

@@ -5,6 +5,8 @@ export const ROUTES = {
   PUBLIC: {
     HOME: '/',
     CATALOG: '/catalogo',
+    CATEGORIES: '/categorias',
+    CATEGORY_DETAIL: '/categorias/:slug',
     BECOME_PRODUCER: '/vendedores',
   },
   AUTH: {

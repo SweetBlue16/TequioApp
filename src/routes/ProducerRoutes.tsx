@@ -7,6 +7,7 @@ import { AddProduct } from '@/pages/producer/AddProduct';
 import { Batches } from '@/pages/producer/Batches';
 import { BatchDetail } from '@/pages/producer/BatchDetail';
 import { AddBatch } from '@/pages/producer/AddBatch';
+import { EditBatch } from '@/pages/producer/EditBatch';
 
 export const ProducerRoutes: React.FC = () => {
   return (
@@ -17,6 +18,7 @@ export const ProducerRoutes: React.FC = () => {
         <Route path="productos/nuevo" element={<AddProduct />} />
         <Route path="lotes" element={<Batches />} />
         <Route path="lotes/nuevo" element={<AddBatch />} />
+        <Route path="lotes/edicion/:id" element={<EditBatch />} />
         <Route path="lotes/:id" element={<BatchDetail />} />
         <Route path="*" element={<Navigate to="" replace />} />
       </Route>

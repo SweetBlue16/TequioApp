@@ -1,48 +1,139 @@
+import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ProductService } from '@/services/products/ProductService';
+import { MemoryRouter } from 'react-router-dom';
+import { BatchService } from '@/services/batches/BatchService';
+import type { PublicCatalogBatch } from '@/types/batch/Batch';
 import { Catalog } from '../Catalog';
 
-const product = {
-  id: 7,
-  name: 'Café de prueba',
-  shortDescription: 'Tostado local',
+const mockCoffeeBatch: PublicCatalogBatch = {
+  id: 15,
+  batchName: 'Café de altura Coatepec',
+  description: 'Grano arábica lavado de cosecha reciente.',
+  minimumGoal: 20,
+  soldQuantity: 14,
+  goalPercentage: 70,
+  totalAvailableQuantity: 30,
+  packageCount: 2,
+  minPackagePrice: 180,
+  deadline: '2026-12-20T18:00:00Z',
+  publicationDate: '2026-12-01T10:00:00Z',
+  baseProductId: 5,
+  baseProductName: 'Café en grano',
+  baseProductShortDescription: 'Tostado medio',
+  baseProductImageUrl: null,
   measurementUnit: 'kg',
+  categoryId: 6,
+  categoryName: 'Café en grano',
+  producerId: 102,
+  producerName: 'Finca El Mirador',
+  deliveryPointId: 3,
+  deliveryPointName: 'Parque Hidalgo',
+  deliveryPointCity: 'Coatepec, Ver.',
+  deliveryPointNeighborhood: 'Centro',
+  currentProgressPercentage: 47,
+  minimumGoalPercentage: 67,
 };
 
-describe('The public catalog', () => {
+describe('Public categories and batch catalog', () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('loads a category, shows its products, and updates on selection', async () => {
-    const getProducts = jest
-      .spyOn(ProductService.prototype, 'getProductsByCategory')
-      .mockResolvedValueOnce({ products: [product], itemCount: 1 })
-      .mockResolvedValueOnce({ products: [], itemCount: 0 });
+  it('shows the 8 category cards first and loads active batches when a category is selected', async () => {
+    const getPublicBatches = jest
+      .spyOn(BatchService.prototype, 'getPublicActiveBatches')
+      .mockResolvedValue({
+        items: [mockCoffeeBatch],
+        totalCount: 1,
+        pageIndex: 1,
+        pageSize: 12,
+      });
 
-    render(<Catalog />);
+    render(
+      <MemoryRouter initialEntries={['/catalogo']}>
+        <Catalog />
+      </MemoryRouter>
+    );
 
-    expect(await screen.findByRole('heading', { name: product.name })).toBeVisible();
-    expect(screen.getByText(product.shortDescription)).toBeVisible();
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Categoría' }), '2');
+    expect(screen.getByRole('heading', { name: 'Categorías' })).toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Explorar categoría Café y Derivados' })
+    );
+
     expect(
-      await screen.findByText('No hay productos disponibles en esta categoría.')
+      await screen.findByRole('heading', { name: 'Café y Derivados' })
     ).toBeVisible();
-    expect(getProducts).toHaveBeenLastCalledWith(2, 1, 10, expect.any(AbortSignal));
+    expect(await screen.findByRole('heading', { name: mockCoffeeBatch.batchName })).toBeVisible();
+    expect(getPublicBatches).toHaveBeenCalledWith(
+      expect.objectContaining({ categoryId: 5, page: 1, pageSize: 12 }),
+      expect.any(AbortSignal)
+    );
   });
 
-  it('announces a failed request and lets visitors retry it', async () => {
+  it('filters by subcategory pill and allows retrying after a failed fetch', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    jest
-      .spyOn(ProductService.prototype, 'getProductsByCategory')
-      .mockRejectedValueOnce(new Error('Test request failure'))
-      .mockResolvedValueOnce({ products: [product], itemCount: 1 });
+    const getPublicBatches = jest
+      .spyOn(BatchService.prototype, 'getPublicActiveBatches')
+      .mockRejectedValueOnce(new Error('Network error'))
+      .mockResolvedValueOnce({
+        items: [mockCoffeeBatch],
+        totalCount: 1,
+        pageIndex: 1,
+        pageSize: 12,
+      })
+      .mockResolvedValueOnce({
+        items: [],
+        totalCount: 0,
+        pageIndex: 1,
+        pageSize: 12,
+      });
 
-    render(<Catalog />);
+    render(
+      <MemoryRouter initialEntries={['/catalogo?categoria=cafe-y-derivados']}>
+        <Catalog />
+      </MemoryRouter>
+    );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar los productos.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar los lotes de esta categoría.'
+    );
+
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByRole('heading', { name: product.name })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: mockCoffeeBatch.batchName })).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Café en grano' }));
+
+    expect(
+      await screen.findByText('No hay lotes activos disponibles en esta categoría por el momento.')
+    ).toBeVisible();
+    expect(getPublicBatches).toHaveBeenLastCalledWith(
+      expect.objectContaining({ categoryId: 6 }),
+      expect.any(AbortSignal)
+    );
+  });
+
+  it('returns to the category grid when clicking Todas las categorías', async () => {
+    jest.spyOn(BatchService.prototype, 'getPublicActiveBatches').mockResolvedValue({
+      items: [],
+      totalCount: 0,
+      pageIndex: 1,
+      pageSize: 12,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/catalogo?categoria=cafe-y-derivados']}>
+        <Catalog />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Café y Derivados' })
+    ).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: /todas las categorías/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Categorías' })).toBeVisible();
   });
 });

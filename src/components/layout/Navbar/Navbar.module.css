@@ -71,6 +71,125 @@
   }
 }
 
+/* Categories Hover Dropdown (Desktop >= 768px only) */
+.categoriesWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
+.categoriesDropdown {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .categoriesDropdown {
+    display: block;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 310px;
+    background-color: var(--color-surface-white, #ffffff);
+    border: 1px solid var(--color-border-subtle, #f0ece4);
+    border-radius: 22px;
+    padding: 1.15rem 1rem 1.25rem;
+    box-shadow: 0 12px 32px rgba(24, 17, 10, 0.14);
+    z-index: 120;
+    animation: dropdownFadeIn 0.16s ease-out;
+  }
+
+  /* Invisible hover bridge so moving the cursor diagonally does not close the menu */
+  .categoriesDropdown::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+  }
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.dropdownHeader {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(24, 17, 10, 0.06);
+  margin-bottom: 0.5rem;
+}
+
+.dropdownTitle {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-espresso, #18110a);
+}
+
+.categoryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.categoryItem {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 48px;
+  padding: 0.4rem 0.5rem;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--color-espresso, #18110a);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.categoryItem:hover,
+.categoryItem:focus-visible {
+  background-color: #faf6f0;
+  color: var(--color-terracotta, #d9481e);
+  outline: none;
+}
+
+.categoryIconWrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #f3f1ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.categoryIcon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.categoryLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+
 /* User profile button / link */
 .userProfile {
   display: flex;
@@ -174,7 +293,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cartButton {
+  .cartButton,
+  .categoriesDropdown {
     animation: none;
     transition: none;
   }

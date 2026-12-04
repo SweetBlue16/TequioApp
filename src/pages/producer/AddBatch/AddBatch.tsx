@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Check } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { Stepper } from '@/components/common/Stepper';
-import { Modal } from '@/components/common/Modal';
+import { SuccessModal } from '@/components/common/Modal/SuccessModal';
 import { Toast } from '@/components/common/Toast';
 import { BatchProductStep } from '@/components/producer/batches/BatchProductStep';
 import { BatchInfoStep } from '@/components/producer/batches/BatchInfoStep';
@@ -249,11 +249,7 @@ export const AddBatch: React.FC = () => {
         />
       )}
 
-      <Modal isOpen={showSuccessModal} title="El lote se publicó correctamente">
-        <div className={styles.successOrb} aria-hidden="true">
-          <Check size={40} strokeWidth={3} />
-        </div>
-      </Modal>
+      <SuccessModal isOpen={showSuccessModal} title="El lote se publicó correctamente" />
 
       {toastMessage && (
         <Toast

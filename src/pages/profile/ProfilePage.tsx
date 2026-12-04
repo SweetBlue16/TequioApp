@@ -4,6 +4,9 @@ import type { UpdateUserProfile, UserProfile } from '@/services/profile/ProfileS
 import InputField from '@/components/common/InputField';
 import DateInputField from '@/components/common/DateInputField';
 import Button from '@/components/common/Button';
+import { Modal } from '@/components/common/Modal';
+import { SuccessModal } from '@/components/common/Modal/SuccessModal';
+import { RoleBadge } from '@/components/common/RoleBadge/RoleBadge';
 import Toast from '@/components/common/Toast';
 import { Avatar } from '@/components/common/Avatar';
 import { ImageUploader } from '@/components/common/ImageUploader';
@@ -59,9 +62,11 @@ function validate(form: UpdateUserProfile): Record<string, string> {
 
 function ProfileForm({
   profile,
-  notify,
-}: Readonly<{ profile: UserProfile; notify: (notice: Notice) => void }>) {
-  const { profileService, refreshProfile } = useSession();
+}: Readonly<{ profile: UserProfile }>) {
+  const { session, profileService, refreshProfile } = useSession();
+  const [editing, setEditing] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [notice, notify] = useState<Notice | null>(null);
   const [form, setForm] = useState<UpdateUserProfile>(() => toForm(profile));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -94,8 +99,9 @@ function ProfileForm({
         locality: form.locality?.trim() || null,
         biography: form.biography?.trim() || null,
       });
-      notify({ message: 'Perfil actualizado correctamente.', variant: 'info' });
       await refreshProfile();
+      setEditing(false);
+      notify({ message: 'Tu perfil ha sido actualizado.', variant: 'info' });
     } catch {
       notify({
         message:
@@ -127,8 +133,9 @@ function ProfileForm({
       const url = await profileService.uploadImage(file);
       await profileService.updatePicture(url);
       setFile(null);
-      notify({ message: 'Fotografía actualizada correctamente.', variant: 'info' });
       await refreshProfile();
+      setPhotoOpen(false);
+      notify({ message: 'Fotografía actualizada correctamente.', variant: 'info' });
     } catch {
       notify({
         message:
@@ -140,32 +147,69 @@ function ProfileForm({
     }
   };
 
+  const closePhoto = () => {
+    setFile(null);
+    notify(null);
+    setPhotoOpen(false);
+  };
+  const avatar = (
+    <button type="button" className={styles.avatar} aria-label="Cambiar fotografía"
+      disabled={saving || uploading} onClick={() => { notify(null); setPhotoOpen(true); }}>
+      <Avatar key={profile.profilePictureUrl} src={profile.profilePictureUrl} altName={profile.firstName} size={96} />
+      <RoleBadge roleId={session?.roleId} />
+    </button>
+  );
+  const error = notice?.variant === 'error' && (
+    <Toast message={notice.message} variant="error" onClose={() => notify(null)} />
+  );
+
   return (
     <>
-      <section className={styles.card} aria-labelledby="photo-heading">
-        <h2 id="photo-heading">Fotografía</h2>
-        <div className={styles.photoRow}>
-          <Avatar src={profile.profilePictureUrl} altName={profile.firstName} size={88} />
-          <p>Fotografía guardada</p>
+      <header className={styles.header}>
+        <div>
+          <h1>{[profile.firstName, profile.paternalLastName, profile.maternalLastName].filter(Boolean).join(' ')}</h1>
+          <Button onClick={() => {
+            setForm(toForm(profile));
+            setErrors({});
+            notify(null);
+            setEditing(true);
+          }}>Editar perfil</Button>
         </div>
+        {avatar}
+      </header>
+      <section className={styles.card} aria-label="Datos personales">
+        <h2>Biografía</h2><p>{profile.biography || 'Sin biografía'}</p>
+        <dl className={styles.details}>
+          <div><dt>Localidad</dt><dd>{profile.locality || 'Sin registrar'}</dd></div>
+          <div><dt>Teléfono</dt><dd>{profile.phoneNumber || 'Sin registrar'}</dd></div>
+        </dl>
+      </section>
+      <Modal isOpen={photoOpen} title="Cambiar fotografía" onClose={uploading ? undefined : closePhoto}>
+        {error}
         <ImageUploader
           file={file}
           onChange={setFile}
           showErrorToast={(message) => notify({ message, variant: 'error' })}
         />
-        <Button
-          variant="terracotta"
-          onClick={() => void upload()}
-          disabled={!file || saving}
-          isLoading={uploading}
-        >
-          Guardar fotografía
-        </Button>
-      </section>
+        <div className={styles.photoActions}>
+          <Button variant="outline" disabled={uploading} onClick={closePhoto}>
+            Cancelar
+          </Button>
+          <Button
+            variant="terracotta"
+            onClick={() => void upload()}
+            disabled={!file || saving}
+            isLoading={uploading}
+          >
+            Guardar fotografía
+          </Button>
+        </div>
+      </Modal>
 
-      <section className={styles.card} aria-labelledby="data-heading">
-        <h2 id="data-heading">Datos personales</h2>
+      <Modal isOpen={editing} title="Edición de perfil" onClose={saving ? undefined : () => setEditing(false)}>
+        {!photoOpen && error}
         <form onSubmit={(event) => void save(event)} noValidate className={styles.form}>
+          <div className={styles.editAvatar}>{avatar}</div>
           <InputField
             label="Nombre *"
             value={form.firstName}
@@ -217,12 +261,16 @@ function ProfileForm({
             />
           </label>
           <div className={styles.fullRow}>
+            <Button variant="outline" disabled={saving || uploading} onClick={() => setEditing(false)}>Cancelar</Button>
             <Button type="submit" variant="terracotta" disabled={uploading} isLoading={saving}>
               Guardar cambios
             </Button>
           </div>
         </form>
-      </section>
+      </Modal>
+      <SuccessModal isOpen={notice?.variant === 'info'} title={notice?.message} onClose={() => notify(null)}>
+        <Button onClick={() => notify(null)}>Aceptar</Button>
+      </SuccessModal>
 
       <section className={styles.card} aria-labelledby="account-heading">
         <h2 id="account-heading">Datos de cuenta</h2>
@@ -239,10 +287,6 @@ function ProfileForm({
             <dt>Registro</dt>
             <dd>{new Date(profile.registrationDate).toLocaleDateString('es-MX')}</dd>
           </div>
-          <div>
-            <dt>ID</dt>
-            <dd>{profile.id}</dd>
-          </div>
         </dl>
       </section>
     </>
@@ -250,33 +294,24 @@ function ProfileForm({
 }
 
 export function ProfilePage() {
-  const { profile, profileStatus, refreshProfile } = useSession();
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const { session, profile, profileStatus, refreshProfile } = useSession();
+  const decorated = session?.roleId === 1 || session?.roleId === 2;
 
   return (
-    <div className={styles.page}>
-      <h1>Mi perfil</h1>
-      {profileStatus === 'loading' && <output>Cargando perfil…</output>}
-      {profileStatus === 'error' && (
-        <div role="alert">
-          No se pudo cargar el perfil.{' '}
-          <button type="button" onClick={() => void refreshProfile().catch(() => undefined)}>
-            Reintentar
-          </button>
-        </div>
-      )}
-      {!profile && profileStatus === 'ready' && <p>No hay datos de perfil disponibles.</p>}
-      {profile && (
-        <ProfileForm key={JSON.stringify(profile)} profile={profile} notify={setNotice} />
-      )}
-      {notice && (
-        <Toast
-          message={notice.message}
-          variant={notice.variant}
-          duration={5000}
-          onClose={() => setNotice(null)}
-        />
-      )}
+    <div className={decorated ? styles.decorated : undefined}>
+      <div className={styles.page}>
+        {profileStatus === 'loading' && <output>Cargando perfil…</output>}
+        {profileStatus === 'error' && (
+          <div role="alert">
+            No se pudo cargar el perfil.{' '}
+            <button type="button" onClick={() => void refreshProfile().catch(() => undefined)}>
+              Reintentar
+            </button>
+          </div>
+        )}
+        {!profile && profileStatus === 'ready' && <p>No hay datos de perfil disponibles.</p>}
+        {profile && <ProfileForm key={profile.id} profile={profile} />}
+      </div>
     </div>
   );
 }

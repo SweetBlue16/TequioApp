@@ -1,0 +1,14 @@
+.badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #a63c12;
+  color: white;
+  font-weight: 700;
+}

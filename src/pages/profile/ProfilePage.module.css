@@ -1,8 +1,8 @@
-.page { max-width: 1000px; margin: 0 auto; padding: 2.5rem 1rem 4rem; background: var(--color-warm-ivory); }
+.page { max-width: 1000px; margin: 0 auto; padding: 2.5rem 1rem 4rem; overflow-wrap: anywhere; }
 .page h1 { margin-bottom: 1.5rem; }
 .card { background: var(--color-surface-white); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 1.5rem; margin-bottom: 1.5rem; }
 .card h2 { margin-bottom: 1.25rem; }
-.photoRow { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .field { display: flex; flex-direction: column; gap: .5rem; font-weight: 700; }
 .field textarea { border: 1px solid #b9aea4; border-radius: 12px; padding: .75rem; resize: vertical; }
@@ -11,3 +11,37 @@
 .details dt { color: var(--color-ash-brown); font-size: var(--font-size-small); }
 .details dd { overflow-wrap: anywhere; font-weight: 700; }
 @media (max-width: 640px) { .form, .details { grid-template-columns: 1fr; } }
+
+.decorated {
+  min-height: 80vh;
+  padding-left: clamp(1rem, 17vw, 16rem);
+  background: white url('../../assets/images/barraAdorno.png') left top / clamp(1rem, 17vw, 16rem) 100% no-repeat;
+}
+.header, .fullRow { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.header { margin-bottom: 2rem; }
+.avatar { position: relative; display: inline-flex; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.form { width: 100%; text-align: left; margin-top: 1rem; }
+.editAvatar { grid-column: 2; grid-row: 1 / span 3; justify-self: center; align-self: center; }
+.field { grid-column: 1 / -1; }
+.card { background: #f2fff7; }
+.card p { white-space: pre-wrap; }
+@media (max-width: 640px) {
+  .editAvatar { grid-column: 1; grid-row: auto; }
+  .decorated { padding-left: 1rem; background-size: 1rem 100%; }
+}
+
+.photoActions {
+  display: flex;
+  justify-content: center;
+  gap: clamp(.5rem, 2vw, 1rem);
+  width: 100%;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 480px) {
+  .photoActions > button {
+    min-width: 0;
+    padding-inline: .75rem;
+    overflow-wrap: anywhere;
+  }
+}

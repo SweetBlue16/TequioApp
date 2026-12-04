@@ -5,6 +5,7 @@ import { Login } from '@/pages/auth/Login';
 import { Register } from '@/pages/auth/Register';
 import { VerifyAccount } from '@/pages/auth/VerifyAccount';
 import { RecoverAccount } from '@/pages/auth/RecoverAccount';
+import { useSession } from '@/contexts/AuthContext';
 import { ProtectedRoutes } from './ProtectedRoutes';
 import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { MyProducts } from '@/pages/MyProducts';
@@ -12,6 +13,14 @@ import { ProducerRoutes } from './ProducerRoutes';
 import { AdminRoutes } from './AdminRoutes';
 import { Catalog } from '@/pages/catalog/Catalog';
 import { ROUTES } from '@/constants/routes';
+
+function ProfileEntry() {
+  const { session } = useSession();
+  if (session?.roleId === 3 || session?.roleId === 4) {
+    return <Navigate to={ROUTES.ADMIN.PROFILE} replace />;
+  }
+  return <ProfilePage />;
+}
 
 export const AppRouter: React.FC = () => {
   const [logoutNavigationFailed, setLogoutNavigationFailed] = useState(false);
@@ -50,7 +59,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/verificar" element={<VerifyAccount />} />
         <Route path="/recuperar" element={<RecoverAccount />} />
         <Route element={<ProtectedRoutes />}>
-          <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/perfil" element={<ProfileEntry />} />
         </Route>
         <Route element={<ProtectedRoutes requiredRoleId={2} />}>
           <Route path="/mis-productos" element={<MyProducts />} />

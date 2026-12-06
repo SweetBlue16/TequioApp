@@ -12,6 +12,9 @@ import { MyProducts } from '@/pages/MyProducts';
 import { ProducerRoutes } from './ProducerRoutes';
 import { AdminRoutes } from './AdminRoutes';
 import { Catalog } from '@/pages/catalog/Catalog';
+import { BatchDetail } from '@/pages/catalog/BatchDetail';
+import { BatchCheckout } from '@/pages/catalog/BatchCheckout';
+import { MyPurchases } from '@/pages/buyer/MyPurchases';
 import { ROUTES } from '@/constants/routes';
 
 function ProfileEntry() {
@@ -54,12 +57,15 @@ export const AppRouter: React.FC = () => {
           }
         />
         <Route path={ROUTES.PUBLIC.CATALOG} element={<Catalog />} />
+        <Route path={ROUTES.PUBLIC.BATCH_DETAIL} element={<BatchDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Register />} />
         <Route path="/verificar" element={<VerifyAccount />} />
         <Route path="/recuperar" element={<RecoverAccount />} />
         <Route element={<ProtectedRoutes />}>
           <Route path="/perfil" element={<ProfileEntry />} />
+          <Route path={ROUTES.PUBLIC.BATCH_CHECKOUT} element={<BatchCheckout />} />
+          <Route path={ROUTES.BUYER.MY_PURCHASES} element={<MyPurchases />} />
         </Route>
         <Route element={<ProtectedRoutes requiredRoleId={2} />}>
           <Route path="/mis-productos" element={<MyProducts />} />

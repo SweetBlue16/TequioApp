@@ -80,6 +80,7 @@ interface BackendBatchPackageDto {
 }
 
 interface BackendBatchDetailDto extends BackendBatchSummaryDto {
+  readonly producerLocality?: string | null;
   readonly deliveryPointStreet: string;
   readonly deliveryPointNumber: string;
   readonly deliveryPointZipCode: string;
@@ -203,12 +204,16 @@ const mapSummaryToProducerBatch = (dto: BackendBatchSummaryDto): ProducerBatch =
     batchName: dto.batchName,
     description: dto.description,
     productImageUrl: dto.baseProductImageUrl,
+    producerId: dto.producerId,
+    producerName: dto.producerName ?? 'Productor local',
+    measurementUnit: dto.measurementUnit,
     currentProgressPercentage: soldPctOfTotal,
     minimumGoalPercentage: minGoalPct,
     minimumGoalPackages: dto.minimumGoal,
     startDate: formatDisplayDate(dto.publicationDate),
     publicationDate: formatDisplayDate(dto.publicationDate),
     deadline: formatDisplayDateTime(dto.deadline),
+    deadlineIso: dto.deadline,
     status: resolvedStatus,
     goalReached: isGoalReached,
     deliveryPoint: {
@@ -234,10 +239,13 @@ const mapDetailToProducerBatch = (dto: BackendBatchDetailDto): ProducerBatch => 
 
   return {
     ...base,
+    producerLocality: dto.producerLocality ?? null,
     deliveryPoint: {
       id: dto.deliveryPointId,
       name: dto.deliveryPointName,
       addressSummary: `${dto.deliveryPointStreet} #${dto.deliveryPointNumber}, Col. ${dto.deliveryPointNeighborhood}, ${dto.deliveryPointCity}`,
+      businessHours: dto.deliveryPointBusinessHours,
+      references: dto.deliveryPointReferences,
       latitude: Number(dto.deliveryPointLatitude),
       longitude: Number(dto.deliveryPointLongitude),
     },

@@ -22,6 +22,8 @@ export interface BatchDeliveryLocation {
   readonly id: number;
   readonly name: string;
   readonly addressSummary: string;
+  readonly businessHours?: string;
+  readonly references?: string | null;
   readonly latitude: number;
   readonly longitude: number;
 }
@@ -36,12 +38,17 @@ export interface ProducerBatch {
   readonly productImageUrl: string | null;
   readonly batchName: string;
   readonly description: string;
+  readonly producerId?: number;
+  readonly producerName?: string;
+  readonly producerLocality?: string | null;
+  readonly measurementUnit?: string;
   readonly minimumGoalPercentage: number;
   readonly minimumGoalPackages: number;
   readonly currentProgressPercentage: number;
   readonly publicationDate: string;
   readonly startDate: string;
   readonly deadline: string;
+  readonly deadlineIso?: string;
   readonly deliveryPoint: BatchDeliveryLocation;
   readonly status: BatchStatus;
   readonly goalReached: boolean;

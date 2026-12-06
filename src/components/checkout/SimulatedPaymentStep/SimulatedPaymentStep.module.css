@@ -1,0 +1,197 @@
+.container {
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.card {
+  background-color: var(--color-surface-white, #ffffff);
+  border: 1px solid var(--color-border-subtle, #f0ece4);
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(24, 17, 10, 0.06);
+  overflow: hidden;
+}
+
+.body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+@media (min-width: 768px) {
+  .body {
+    padding: 2.25rem;
+  }
+}
+
+.header {
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-espresso, #18110a);
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.amountBanner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background-color: var(--color-warm-ivory, #fffdf9);
+  border: 1px solid var(--color-border-subtle, #f0ece4);
+}
+
+.amountLabel {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.amountValue {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--color-terracotta, #d9481e);
+}
+
+.sandboxNotice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background-color: #fff9e6;
+  border: 1px solid var(--color-amber-honey, #ffb703);
+  border-left: 4px solid var(--color-amber-honey, #ffb703);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-espresso, #18110a);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputIcon {
+  position: absolute;
+  left: 14px;
+  color: var(--color-ash-brown, #63584f);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.7rem 0.95rem;
+  border-radius: 12px;
+  border: 1.5px solid #dcd4c8;
+  background-color: #ffffff;
+  color: var(--color-espresso, #18110a);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inputWithIcon {
+  padding-left: 2.75rem;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-emerald, #1e6f43);
+  box-shadow: 0 0 0 3px rgba(30, 111, 67, 0.14);
+}
+
+.splitRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 540px) {
+  .splitRow {
+    grid-template-columns: 1.3fr 1fr;
+  }
+}
+
+.expirySelects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.select {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1.5px solid #dcd4c8;
+  background-color: #ffffff;
+  color: var(--color-espresso, #18110a);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--color-emerald, #1e6f43);
+}
+
+.errorText {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 0.5rem;
+  border: none;
+  border-radius: 14px;
+  background-color: var(--color-emerald, #1e6f43);
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.submitButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

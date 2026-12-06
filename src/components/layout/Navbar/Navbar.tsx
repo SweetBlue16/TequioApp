@@ -8,7 +8,6 @@ import { Avatar } from '@/components/common/Avatar';
 import { useSession } from '@/contexts/AuthContext';
 import { ROUTES } from '@/constants/routes';
 import tequioLogo from '@/assets/images/tequioLogoTexto.png';
-import cartIcon from '@/assets/icons/icon_carroCompra.png';
 import { Toast } from '@/components/common/Toast';
 import styles from './Navbar.module.css';
 
@@ -164,14 +163,6 @@ export const Navbar: React.FC = () => {
                   />
                 </div>
                 <span className={styles.userName}>Hola, {userName}</span>
-              </Link>
-
-              <Link
-                to={ROUTES.BUYER.CART}
-                className={styles.cartButton}
-                aria-label="Carrito de compras"
-              >
-                <img src={cartIcon} alt="" aria-hidden="true" className={styles.cartIcon} />
               </Link>
 
               <button type="button" className={styles.logoutButton} onClick={handleLogout}>

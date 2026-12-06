@@ -8,6 +8,8 @@ import { Batches } from '@/pages/producer/Batches';
 import { BatchDetail } from '@/pages/producer/BatchDetail';
 import { AddBatch } from '@/pages/producer/AddBatch';
 import { EditBatch } from '@/pages/producer/EditBatch';
+import { ValidateDeliveries } from '@/pages/producer/ValidateDeliveries';
+import { BatchDeliveryValidation } from '@/pages/producer/BatchDeliveryValidation';
 
 export const ProducerRoutes: React.FC = () => {
   return (
@@ -20,6 +22,8 @@ export const ProducerRoutes: React.FC = () => {
         <Route path="lotes/nuevo" element={<AddBatch />} />
         <Route path="lotes/edicion/:id" element={<EditBatch />} />
         <Route path="lotes/:id" element={<BatchDetail />} />
+        <Route path="validar-entrega" element={<ValidateDeliveries />} />
+        <Route path="validar-entrega/:id" element={<BatchDeliveryValidation />} />
         <Route path="*" element={<Navigate to="" replace />} />
       </Route>
     </Routes>

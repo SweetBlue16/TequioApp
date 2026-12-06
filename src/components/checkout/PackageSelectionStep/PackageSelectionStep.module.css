@@ -103,38 +103,6 @@
   color: var(--color-terracotta, #d9481e);
 }
 
-.progressTrack {
-  position: relative;
-  width: 100%;
-  height: 18px;
-  border-radius: 9999px;
-  background-color: #f3ede2;
-}
-
-.progressFill {
-  height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #e76f51 0%, #ffb703 55%, #1e6f43 100%);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 0.45rem;
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 800;
-  min-width: 38px;
-}
-
-.goalMarker {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 3px;
-  border-radius: 3px;
-  background-color: var(--color-terracotta, #d9481e);
-  transform: translateX(-50%);
-}
-
 /* Order breakdown card */
 .receiptTitle {
   margin: 0;

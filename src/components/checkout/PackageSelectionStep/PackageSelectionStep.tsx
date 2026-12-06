@@ -1,5 +1,6 @@
 import React from 'react';
 import { Clock, MapPin, Minus, Package, Plus } from 'lucide-react';
+import { BatchProgressBar } from '@/components/common/BatchProgressBar';
 import type { ProducerBatch } from '@/types/batch/Batch';
 import styles from './PackageSelectionStep.module.css';
 
@@ -89,19 +90,14 @@ export const PackageSelectionStep: React.FC<PackageSelectionStepProps> = ({
                 Meta mínima: {batch.minimumGoalPercentage}%
               </span>
             </div>
-            <div className={styles.progressTrack}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${Math.min(100, batch.currentProgressPercentage)}%` }}
-              >
-                {batch.currentProgressPercentage}%
-              </div>
-              <span
-                className={styles.goalMarker}
-                style={{ left: `${Math.min(100, batch.minimumGoalPercentage)}%` }}
-                aria-hidden="true"
-              />
-            </div>
+            <BatchProgressBar
+              percentage={batch.currentProgressPercentage}
+              goalPercentage={batch.minimumGoalPercentage}
+              goalMarkerPercentage={batch.minimumGoalPercentage}
+              showLabel
+              size="md"
+              fullWidth
+            />
           </div>
 
           <div className={styles.infoItem}>

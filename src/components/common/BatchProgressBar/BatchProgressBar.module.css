@@ -79,10 +79,12 @@
 }
 
 .percentageTextOutside {
+  position: relative;
+  z-index: 2;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
   color: #ffffff;
-  margin-left: 0.5rem;
+  margin-left: 0.45rem;
   line-height: 1;
 }
 

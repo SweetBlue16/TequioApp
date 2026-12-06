@@ -25,6 +25,11 @@ export interface BatchServiceInterface {
     page: number,
     pageSize: number
   ): Promise<BatchPageResponse>;
+  getConfirmedBatchesByProducer(
+    producerId: number,
+    page: number,
+    pageSize: number
+  ): Promise<BatchPageResponse>;
   getPublicActiveBatches(
     filter: PublicBatchFilter,
     signal?: AbortSignal
@@ -147,12 +152,11 @@ const resolveBatchStatus = (item: BackendBatchSummaryDto): BatchStatus => {
 };
 
 const mapSummaryToPublicCatalogBatch = (dto: BackendBatchSummaryDto): PublicCatalogBatch => {
-  const totalOffered = Math.max(dto.totalAvailableQuantity, dto.minimumGoal, 1);
+  const soldCount = Math.max(0, Number(dto.soldQuantity) || 0);
+  const remainingCount = Math.max(0, Number(dto.totalAvailableQuantity) || 0);
+  const totalOffered = Math.max(remainingCount + soldCount, dto.minimumGoal, 1);
   const minGoalPct = Math.min(100, Math.round((dto.minimumGoal / totalOffered) * 100));
-  const soldPctOfTotal = Math.min(
-    100,
-    Math.round(((Number(dto.soldQuantity) || 0) / totalOffered) * 100)
-  );
+  const soldPctOfTotal = Math.min(100, Math.round((soldCount / totalOffered) * 100));
 
   return {
     id: dto.batchId,
@@ -186,12 +190,11 @@ const mapSummaryToPublicCatalogBatch = (dto: BackendBatchSummaryDto): PublicCata
 
 const mapSummaryToProducerBatch = (dto: BackendBatchSummaryDto): ProducerBatch => {
   const resolvedStatus = resolveBatchStatus(dto);
-  const totalOffered = Math.max(dto.totalAvailableQuantity, dto.minimumGoal, 1);
+  const soldCount = Math.max(0, Number(dto.soldQuantity) || 0);
+  const remainingCount = Math.max(0, Number(dto.totalAvailableQuantity) || 0);
+  const totalOffered = Math.max(remainingCount + soldCount, dto.minimumGoal, 1);
   const minGoalPct = Math.min(100, Math.round((dto.minimumGoal / totalOffered) * 100));
-  const soldPctOfTotal = Math.min(
-    100,
-    Math.round(((Number(dto.soldQuantity) || 0) / totalOffered) * 100)
-  );
+  const soldPctOfTotal = Math.min(100, Math.round((soldCount / totalOffered) * 100));
   const isGoalReached =
     resolvedStatus === 'confirmed' ||
     resolvedStatus === 'completed' ||
@@ -321,6 +324,28 @@ export class BatchService implements BatchServiceInterface {
     return {
       items: pastItems.slice(startIndex, startIndex + pageSize),
       totalCount: pastItems.length,
+      pageIndex: page,
+      pageSize,
+    };
+  }
+
+  public async getConfirmedBatchesByProducer(
+    _producerId: number,
+    page: number,
+    pageSize: number
+  ): Promise<BatchPageResponse> {
+    const response = await this.apiClient.get<BackendBatchPageDto>('/batches/producer', {
+      params: { page: 1, pageSize: 100 },
+    });
+
+    const confirmedItems = response.data.items
+      .filter((item) => item.status.trim().toLowerCase() === 'confirmed')
+      .map(mapSummaryToProducerBatch);
+
+    const startIndex = (page - 1) * pageSize;
+    return {
+      items: confirmedItems.slice(startIndex, startIndex + pageSize),
+      totalCount: confirmedItems.length,
       pageIndex: page,
       pageSize,
     };

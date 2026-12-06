@@ -27,6 +27,7 @@ export const ROUTES = {
     EDIT_BATCH: '/panel-vendedor/lotes/edicion/:id',
     STATISTICS: '/panel-vendedor/estadisticas',
     VALIDATE_DELIVERY: '/panel-vendedor/validar-entrega',
+    VALIDATE_DELIVERY_DETAIL: '/panel-vendedor/validar-entrega/:id',
   },
   BUYER: {
     MY_PURCHASES: '/mis-compras',

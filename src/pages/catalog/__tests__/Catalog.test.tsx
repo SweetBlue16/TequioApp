@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { BatchService } from '@/services/batches/BatchService';
@@ -38,6 +38,23 @@ const mockCoffeeBatch: PublicCatalogBatch = {
 describe('Public categories and batch catalog', () => {
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it('keeps the category while searching and recovers from an empty result', async () => {
+    const get = jest.spyOn(BatchService.prototype, 'getPublicActiveBatches')
+      .mockImplementation(async filter => {
+        const items = filter?.search === 'sin coincidencia' ? [] : [mockCoffeeBatch];
+        return { items, totalCount: items.length, pageIndex: 1, pageSize: 12 };
+      });
+    render(<MemoryRouter><Catalog /></MemoryRouter>);
+    await userEvent.click(screen.getByRole('button', { name: 'Explorar categoría Café y Derivados' }));
+    const search = await screen.findByPlaceholderText('Buscar por nombre');
+    fireEvent.change(search, { target: { value: 'sin coincidencia' } });
+    expect(await screen.findByText(/No hay lotes activos/)).toBeVisible();
+    expect(get).toHaveBeenLastCalledWith(expect.objectContaining({ categoryId: 5, search: 'sin coincidencia' }), expect.any(AbortSignal));
+    fireEvent.change(search, { target: { value: '' } });
+    expect(await screen.findByRole('button', { name: /Apartar paquetes del lote Café/ })).toBeVisible();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '47');
   });
 
   it('shows the 8 category cards first and loads active batches when a category is selected', async () => {

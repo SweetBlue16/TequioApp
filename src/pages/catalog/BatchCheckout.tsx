@@ -37,7 +37,7 @@ const buildLocalFolio = (orderId: number): string => {
 export const BatchCheckout: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { profile } = useSession();
+  const { profile, session } = useSession();
 
   const batchId = Number(id);
   const isValidBatchId = Number.isInteger(batchId) && batchId > 0;
@@ -50,6 +50,7 @@ export const BatchCheckout: React.FC = () => {
   const [phase, setPhase] = useState<CheckoutPhase>('packages');
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [pendingOrder, setPendingOrder] = useState<CreateOrderResult | null>(null);
+  const [reservedSelection, setReservedSelection] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [confirmedReceipt, setConfirmedReceipt] = useState<BuyerOrderReceipt | null>(null);
@@ -104,6 +105,11 @@ export const BatchCheckout: React.FC = () => {
       }))
       .filter((item) => item.quantity > 0);
 
+    const selection = JSON.stringify([batch.id, selectedItems]);
+    if (pendingOrder && reservedSelection === selection) {
+      setPhase('payment');
+      return;
+    }
     if (selectedItems.length === 0) {
       return;
     }
@@ -117,6 +123,7 @@ export const BatchCheckout: React.FC = () => {
         packages: selectedItems,
       });
 
+      setReservedSelection(selection);
       setPendingOrder(createdOrder);
       setPhase('payment');
     } catch (error) {
@@ -199,7 +206,6 @@ export const BatchCheckout: React.FC = () => {
   const handleBackNavigation = (): void => {
     if (phase === 'payment') {
       setPhase('packages');
-      setAttempt((prev) => prev + 1);
       return;
     }
     navigate(`${ROUTES.PUBLIC.CATALOG}/lotes/${batchId}`);
@@ -222,6 +228,15 @@ export const BatchCheckout: React.FC = () => {
         </div>
       </main>
     );
+  }
+
+  const ownBatch = batch.producerId !== undefined && Number(session?.userId) === batch.producerId;
+  const unavailable = batch.status !== 'active' || !batch.packages.some(pkg => pkg.availableQuantity > 0);
+  if (phase === 'packages' && (ownBatch || unavailable)) {
+    return <main>
+      <Toast message={ownBatch ? 'No puedes apartar paquetes de tu propio lote.' : 'El lote ya no está disponible.'} variant="error" />
+      <Button onClick={() => navigate(ROUTES.PUBLIC.CATALOG)}>Volver al catálogo</Button>
+    </main>;
   }
 
   const totalAmount = batch.packages.reduce(

@@ -231,7 +231,7 @@ const resolveOrderErrorMessage = (error: unknown): { message: string; statusCode
             ? error.response.data.mensaje
             : null;
 
-    if (serverMessage) {
+    if (status && status >= 400 && status < 500 && serverMessage) {
       return { message: serverMessage, statusCode: status };
     }
 

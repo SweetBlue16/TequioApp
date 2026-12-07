@@ -16,6 +16,7 @@ module.exports = {
                   env: {
                     VITE_API_BASE_URL: 'api/test',
                     VITE_MAPBOX_ACCESS_TOKEN: 'test-mapbox-token',
+                    VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_offline_fixture',
                   },
                 },
               },
@@ -30,15 +31,12 @@ module.exports = {
     '\\.(jpg|jpeg|png|gif|svg)$': '<rootDir>/__mocks__/fileMocks.js',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  coverageThreshold: { global: { lines: 90 } },
   coverageDirectory: '<rootDir>/coverage/',
   coverageReporters: ['lcov', 'text', 'text-summary'],
   collectCoverageFrom: [
-    'src/**/*.{ts,tsx}',
+    'src/**/*.{ts,tsx,js,jsx}',
     '!src/**/*.d.ts',
-    '!src/**/index.ts',
-    '!src/main.tsx',
-    '!src/types/**',
-    '!src/constants/**',
     '!src/**/__tests__/**',
   ]
 };

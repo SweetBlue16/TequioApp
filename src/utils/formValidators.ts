@@ -120,12 +120,17 @@ export const calculateAgeFromBirthDate = (birthDateString: string): number => {
   const birthDate = new Date(birthDateString);
   const currentDate = new Date();
 
-  let calculatedAge = currentDate.getFullYear() - birthDate.getFullYear();
-  const monthDifference = currentDate.getMonth() - birthDate.getMonth();
+  // Date-only ISO inputs are parsed at midnight UTC. Keep their calendar day intact.
+  if (!Number.isFinite(birthDate.getTime()) ||
+      birthDate.toISOString().slice(0, 10) !== birthDateString.slice(0, 10)) {
+    return 0;
+  }
+  let calculatedAge = currentDate.getFullYear() - birthDate.getUTCFullYear();
+  const monthDifference = currentDate.getMonth() - birthDate.getUTCMonth();
 
   if (
     monthDifference < 0 ||
-    (monthDifference === 0 && currentDate.getDate() < birthDate.getDate())
+    (monthDifference === 0 && currentDate.getDate() < birthDate.getUTCDate())
   ) {
     calculatedAge -= 1;
   }
@@ -145,7 +150,7 @@ export const validateLegalAdultAge: ValidatorFunction = (
 
   const birthDate = new Date(birthDateString);
   const currentYear = new Date().getFullYear();
-  const birthYear = birthDate.getFullYear();
+  const birthYear = birthDate.getUTCFullYear();
 
   // Valida que el año no sea ilógico (ej. 1800 o menor a 100 años atrás)
   if (birthYear < currentYear - 100) {

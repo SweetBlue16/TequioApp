@@ -4,6 +4,7 @@
   --color-surface-white: #FFFFFF; /* Cards and containers */
   --color-espresso: #18110A;      /* Main text / Titles */
   --color-terracotta: #D9481E;    /* Primary action color */
+  --color-error-text: #A83817;
   --color-emerald: #1E6F43;       /* Success and progress */
   --color-amber-honey: #FFB703;   /* Alerts and labels */
   --color-ash-brown: #63584F;     /* Secondary text */

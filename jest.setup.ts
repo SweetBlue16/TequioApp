@@ -20,3 +20,5 @@ if (!HTMLDialogElement.prototype.showModal) {
     this.open = false;
   };
 }
+// Payment flows supply their own controlled Stripe Elements responses in Jest.
+jest.mock('@stripe/stripe-js', () => ({ loadStripe: () => Promise.resolve(null) }));

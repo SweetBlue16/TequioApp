@@ -94,6 +94,16 @@ export const Navbar: React.FC = () => {
               className={styles.categoriesWrapper}
               onMouseEnter={handleCategoriesMouseEnter}
               onMouseLeave={handleCategoriesMouseLeave}
+              onFocus={handleCategoriesMouseEnter}
+              onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) closeCategoriesMenu();
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Escape' && isCategoriesOpen) {
+                  event.currentTarget.querySelector('a')?.focus();
+                  closeCategoriesMenu();
+                }
+              }}
             >
               <NavTextButton
                 label="Categorías"

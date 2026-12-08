@@ -26,17 +26,29 @@ jest.mock('@stripe/react-stripe-js', () => ({
 
 const pkg = { id: 3, packageName: 'Bolsa de café', availableQuantity: 1, content: '500 g', unitPrice: 79 };
 const coffee = { ...batch(2, 'Cosecha de otoño'), producerId: 4, packages: [pkg] };
-const order = { orderId: 17, deliveryCode: 'TQ-17', totalPaid: 79, paymentIntentId: 'pi_test',
-  clientSecret: 'local_fixture', paymentStatus: 'requires_payment_method', message: 'OK' };
+const order = {
+  orderId: 17,
+  deliveryCode: 'TQ-17',
+  totalPaid: 79,
+  paymentIntentId: 'pi_test',
+  clientSecret: 'local_fixture',
+  paymentStatus: 'requires_payment_method',
+  message: 'OK',
+};
 
 function open(path = '/catalogo/lotes/2') {
-  render(<MemoryRouter initialEntries={[path]}><Routes>
-    <Route path={ROUTES.PUBLIC.BATCH_DETAIL} element={<BatchDetail />} />
-    <Route path={ROUTES.PUBLIC.BATCH_CHECKOUT} element={<BatchCheckout />} />
-    <Route path={ROUTES.BUYER.MY_PURCHASES} element={<MyPurchases />} />
-    <Route path={ROUTES.AUTH.LOGIN} element={<h1>Acceso requerido</h1>} />
-  </Routes></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path={ROUTES.PUBLIC.BATCH_DETAIL} element={<BatchDetail />} />
+        <Route path={ROUTES.PUBLIC.BATCH_CHECKOUT} element={<BatchCheckout />} />
+        <Route path={ROUTES.BUYER.MY_PURCHASES} element={<MyPurchases />} />
+        <Route path={ROUTES.AUTH.LOGIN} element={<h1>Acceso requerido</h1>} />
+      </Routes>
+    </MemoryRouter>
+  );
 }
+
 async function click(name: string | RegExp) {
   fireEvent.click(await screen.findByRole('button', { name }));
 }
@@ -50,8 +62,11 @@ describe('Public detail and buyer checkout', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it.each(['expired', 'sold out'] as const)('disables reservation when the batch is %s', async condition => {
-    jest.spyOn(batchService, 'getBatchById').mockResolvedValue(condition === 'expired'
-      ? { ...coffee, status: 'expired' } : { ...coffee, packages: [{ ...pkg, availableQuantity: 0 }] });
+    jest.spyOn(batchService, 'getBatchById').mockResolvedValue(
+      condition === 'expired'
+        ? { ...coffee, status: 'expired' }
+        : { ...coffee, packages: [{ ...pkg, availableQuantity: 0 }] }
+    );
     open();
     expect(await screen.findByRole('button', { name: 'No disponible' })).toBeDisabled();
     expect(screen.getByText(pkg.content)).toBeVisible();
@@ -63,6 +78,10 @@ describe('Public detail and buyer checkout', () => {
     open();
     await click('Reintentar');
     await click('Apartar');
+    expect(
+      await screen.findByRole('heading', { name: 'Únete a Tequio para apartar tu paquete' })
+    ).toBeVisible();
+    await click('Ya tengo cuenta, iniciar sesión');
     expect(await screen.findByText('Acceso requerido')).toBeVisible();
   });
 
@@ -89,9 +108,13 @@ describe('Public detail and buyer checkout', () => {
   });
 
   it('refreshes inventory on a checkout conflict and blocks an expired reservation', async () => {
-    jest.spyOn(batchService, 'getBatchById').mockResolvedValueOnce(coffee)
+    jest
+      .spyOn(batchService, 'getBatchById')
+      .mockResolvedValueOnce(coffee)
       .mockResolvedValueOnce({ ...coffee, status: 'expired' });
-    const reserve = jest.spyOn(orderService, 'createOrder').mockRejectedValueOnce(new OrderRequestError('Lote vencido', 409));
+    const reserve = jest
+      .spyOn(orderService, 'createOrder')
+      .mockRejectedValueOnce(new OrderRequestError('Lote vencido', 409));
     open('/catalogo/lotes/2/apartar');
     await click(/Aumentar cantidad/);
     await click('Continuar al pago');
@@ -104,10 +127,16 @@ describe('Public detail and buyer checkout', () => {
     const reserve = jest.spyOn(orderService, 'createOrder').mockResolvedValue(order);
     const confirm = jest.spyOn(orderService, 'confirmOrderPayment').mockResolvedValue();
     let resolvePayment!: (result: unknown) => void;
-    confirmCardPayment.mockResolvedValueOnce({ error: { message: 'Pago rechazado' } })
+    confirmCardPayment
+      .mockResolvedValueOnce({ error: { message: 'Pago rechazado' } })
       .mockResolvedValueOnce({ paymentIntent: { status: 'processing' } })
       .mockRejectedValueOnce(new Error('offline'))
-      .mockImplementationOnce(() => new Promise(resolve => { resolvePayment = resolve; }));
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            resolvePayment = resolve;
+          })
+      );
     open();
     await click('Apartar');
     expect(await screen.findByRole('button', { name: 'Continuar al pago' })).toBeDisabled();

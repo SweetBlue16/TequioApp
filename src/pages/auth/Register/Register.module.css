@@ -24,7 +24,7 @@
 
 .centeredContainer {
   width: 100%;
-  max-width: 480px;
+  max-width: 540px;
   display: flex;
   justify-content: center;
 }
@@ -32,8 +32,8 @@
 .rolesGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-  margin: 1.25rem 0;
+  gap: 1.25rem;
+  margin: 1.5rem 0 1.25rem;
 }
 
 .roleOptionButton {
@@ -41,34 +41,47 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem 0.5rem;
+  min-height: 168px;
+  padding: 1.75rem 1rem;
   border-radius: var(--radius-card, 18px);
   border: 1.5px solid var(--color-border-subtle, #f0ece4);
   background-color: var(--color-surface-white, #ffffff);
   cursor: pointer;
-  min-height: var(--target-size-min, 48px);
   transition:
     border-color 0.2s ease,
-    transform 0.15s ease;
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
 }
 
 .roleOptionButton:hover {
   border-color: #00bfa5;
   transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 191, 165, 0.14);
 }
 
 .roleIconWrapper {
-  width: 64px;
-  height: 64px;
+  width: 82px;
+  height: 82px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .forgotPasswordWrapper {
-  margin-top: 1.5rem;
+  width: 100%;
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
   text-align: center;
+}
+
+.forgotPasswordWrapper a {
+  min-height: 36px;
+  padding: 0.25rem 0.5rem;
 }
 
 .roleIcon {
@@ -78,7 +91,7 @@
 }
 
 .roleLabel {
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: var(--color-espresso, #18110a);
 }

@@ -16,6 +16,7 @@ import { BatchDetail } from '@/pages/catalog/BatchDetail';
 import { BatchCheckout } from '@/pages/catalog/BatchCheckout';
 import { MyPurchases } from '@/pages/buyer/MyPurchases';
 import { ROUTES } from '@/constants/routes';
+import { Main } from '@/pages/main/Main';
 
 function ProfileEntry() {
   const { session } = useSession();
@@ -38,24 +39,7 @@ export const AppRouter: React.FC = () => {
         />
       )}
       <Routes>
-        <Route
-          path="/"
-          element={
-            <div
-              style={{
-                maxWidth: '1200px',
-                margin: '40px auto',
-                padding: '0 20px',
-                textAlign: 'center',
-              }}
-            >
-              <h1>Bienvenido a Tequio</h1>
-              <p style={{ marginTop: '12px', color: 'var(--color-ash-brown)' }}>
-                Mercado comunitario de café, miel y cosechas locales de la región.
-              </p>
-            </div>
-          }
-        />
+        <Route path="/" element={<Main />} />
         <Route path={ROUTES.PUBLIC.CATALOG} element={<Catalog />} />
         <Route path={ROUTES.PUBLIC.BATCH_DETAIL} element={<BatchDetail />} />
         <Route path="/login" element={<Login />} />

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { Toast } from '@/components/common/Toast';
 import { BatchPublicDetailView } from '@/components/catalog/BatchPublicDetailView/BatchPublicDetailView';
+import { JoinTequioModal } from '@/components/home/JoinTequioModal';
 import { ROUTES } from '@/constants/routes';
 import { useSession } from '@/contexts/AuthContext';
 import { batchService } from '@/services/batches/BatchService';
@@ -25,6 +26,7 @@ export const BatchDetail: React.FC = () => {
   const [hasError, setHasError] = useState<boolean>(!isValidBatchId);
   const [attempt, setAttempt] = useState<number>(0);
   const [ownBatchWarning, setOwnBatchWarning] = useState<string | null>(null);
+  const [isJoinModalOpen, setIsJoinModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (!isValidBatchId) {
@@ -71,11 +73,11 @@ export const BatchDetail: React.FC = () => {
     navigate(ROUTES.PUBLIC.CATALOG);
   };
 
-  const handleReserve = (): void => {
-    const checkoutPath = `${ROUTES.PUBLIC.CATALOG}/lotes/${batchId}/apartar`;
+  const checkoutPath = `${ROUTES.PUBLIC.CATALOG}/lotes/${batchId}/apartar`;
 
+  const handleReserve = (): void => {
     if (!session) {
-      navigate(ROUTES.AUTH.LOGIN, { state: { from: location.pathname } });
+      setIsJoinModalOpen(true);
       return;
     }
 
@@ -88,6 +90,11 @@ export const BatchDetail: React.FC = () => {
     }
 
     navigate(checkoutPath);
+  };
+
+  const handleGuestAuthRedirect = (authRoute: string): void => {
+    setIsJoinModalOpen(false);
+    navigate(authRoute, { state: { from: checkoutPath || location.pathname } });
   };
 
   if (isLoading) {
@@ -126,6 +133,14 @@ export const BatchDetail: React.FC = () => {
         batch={batch}
         onBack={handleBack}
         onReserve={handleReserve}
+      />
+
+      <JoinTequioModal
+        isOpen={isJoinModalOpen}
+        batchName={batch.batchName}
+        onClose={() => setIsJoinModalOpen(false)}
+        onGoToRegister={() => handleGuestAuthRedirect(ROUTES.AUTH.REGISTER)}
+        onGoToLogin={() => handleGuestAuthRedirect(ROUTES.AUTH.LOGIN)}
       />
     </main>
   );

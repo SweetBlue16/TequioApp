@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { Pagination } from '@/components/common/Pagination';
 import { Toast } from '@/components/common/Toast';
@@ -17,11 +17,12 @@ import type { PublicBatchPageResponse, PublicCatalogBatch } from '@/types/batch/
 import styles from './Catalog.module.css';
 
 const PAGE_SIZE = 12;
+const PRODUCER_FETCH_SIZE = 60;
 
-type SortCriterion = 'default' | 'price_asc' | 'price_desc' | 'progress_desc';
+type SortCriterion = 'default' | 'price_asc' | 'price_desc' | 'progress_desc' | 'deadline_asc';
 
-interface CategoryFilterState {
-  readonly slug: string | null;
+interface CatalogFilterState {
+  readonly scopeKey: string;
   readonly subcategoryId: number | null;
   readonly searchTerm: string;
   readonly sortBy: SortCriterion;
@@ -33,6 +34,54 @@ interface BatchQueryState {
   readonly page: PublicBatchPageResponse | null;
 }
 
+const normalizeSortParam = (rawOrder: string | null): SortCriterion => {
+  if (
+    rawOrder === 'price_asc' ||
+    rawOrder === 'price_desc' ||
+    rawOrder === 'progress_desc' ||
+    rawOrder === 'deadline_asc'
+  ) {
+    return rawOrder;
+  }
+  return 'default';
+};
+
+const normalizeText = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const applyCatalogSort = (
+  items: readonly PublicCatalogBatch[],
+  sortBy: SortCriterion
+): readonly PublicCatalogBatch[] => {
+  if (sortBy === 'price_asc') {
+    return [...items].sort(
+      (a, b) =>
+        (a.minPackagePrice ?? Number.MAX_SAFE_INTEGER) -
+        (b.minPackagePrice ?? Number.MAX_SAFE_INTEGER)
+    );
+  }
+  if (sortBy === 'price_desc') {
+    return [...items].sort(
+      (a, b) => (b.minPackagePrice ?? 0) - (a.minPackagePrice ?? 0)
+    );
+  }
+  if (sortBy === 'progress_desc') {
+    return [...items].sort(
+      (a, b) => b.currentProgressPercentage - a.currentProgressPercentage
+    );
+  }
+  if (sortBy === 'deadline_asc') {
+    return [...items].sort(
+      (a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime()
+    );
+  }
+  return items;
+};
+
 /**
  * Orchestrates the public category exploration grid and filtered active batch catalog.
  */
@@ -41,6 +90,10 @@ export const Catalog: React.FC = () => {
   const navigate = useNavigate();
 
   const categorySlug = searchParams.get('categoria');
+  const initialQuery = searchParams.get('q') ?? '';
+  const initialOrder = normalizeSortParam(searchParams.get('orden'));
+  const producerNameParam = searchParams.get('productor')?.trim() ?? '';
+
   const selectedCategory: ParentCategoryGroup | null = useMemo(
     () =>
       categorySlug
@@ -49,38 +102,52 @@ export const Catalog: React.FC = () => {
     [categorySlug]
   );
 
-  const [filterState, setFilterState] = useState<CategoryFilterState>({
-    slug: categorySlug,
+  const isExploringBatches = Boolean(
+    selectedCategory ||
+      initialQuery.trim() ||
+      producerNameParam ||
+      initialOrder !== 'default'
+  );
+
+  const scopeKey = `${categorySlug ?? ''}|${initialQuery}|${producerNameParam}|${initialOrder}`;
+
+  const [filterState, setFilterState] = useState<CatalogFilterState>({
+    scopeKey,
     subcategoryId: null,
-    searchTerm: '',
-    sortBy: 'default',
+    searchTerm: initialQuery,
+    sortBy: initialOrder,
     pageIndex: 1,
   });
 
-  // Derive active filters scoped to the current URL slug without synchronous setState in useEffect
-  const activeFilters: CategoryFilterState =
-    filterState.slug === categorySlug
+  const activeFilters: CatalogFilterState =
+    filterState.scopeKey === scopeKey
       ? filterState
       : {
-          slug: categorySlug,
+          scopeKey,
           subcategoryId: null,
-          searchTerm: '',
-          sortBy: 'default',
+          searchTerm: initialQuery,
+          sortBy: initialOrder,
           pageIndex: 1,
         };
+
+  const { subcategoryId, searchTerm, sortBy, pageIndex } = activeFilters;
 
   const [attempt, setAttempt] = useState<number>(0);
   const [queryState, setQueryState] = useState<BatchQueryState | null>(null);
 
   const activeCategoryId = selectedCategory
-    ? (activeFilters.subcategoryId ?? selectedCategory.id)
-    : null;
+    ? (subcategoryId ?? selectedCategory.id)
+    : undefined;
 
-  const requestKey = `${activeCategoryId ?? 'none'}:${activeFilters.searchTerm.trim()}:${activeFilters.pageIndex}:${attempt}`;
+  // When filtering by producer, fetch broader pool so client-side producer matching works even if API search only checks batch/product names
+  const effectivePageSize = producerNameParam ? PRODUCER_FETCH_SIZE : PAGE_SIZE;
+  const effectivePage = producerNameParam ? 1 : pageIndex;
+
+  const requestKey = `${activeCategoryId ?? 'all'}:${producerNameParam}:${searchTerm.trim()}:${effectivePage}:${attempt}`;
   const currentResult = queryState?.requestKey === requestKey ? queryState : null;
 
   useEffect(() => {
-    if (activeCategoryId === null) {
+    if (!isExploringBatches) {
       return;
     }
 
@@ -91,9 +158,9 @@ export const Catalog: React.FC = () => {
         const response = await batchService.getPublicActiveBatches(
           {
             categoryId: activeCategoryId,
-            search: activeFilters.searchTerm.trim() || undefined,
-            page: activeFilters.pageIndex,
-            pageSize: PAGE_SIZE,
+            search: searchTerm.trim() || undefined,
+            page: effectivePage,
+            pageSize: effectivePageSize,
           },
           controller.signal
         );
@@ -103,7 +170,7 @@ export const Catalog: React.FC = () => {
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          console.error('Could not load active batches for category.', error);
+          console.error('Could not load active batches for catalog.', error);
           setQueryState({ requestKey, page: null });
         }
       }
@@ -111,40 +178,28 @@ export const Catalog: React.FC = () => {
 
     void loadBatches();
     return () => controller.abort();
-  }, [activeCategoryId, activeFilters.searchTerm, activeFilters.pageIndex, requestKey]);
+  }, [
+    isExploringBatches,
+    activeCategoryId,
+    searchTerm,
+    effectivePage,
+    effectivePageSize,
+    requestKey,
+  ]);
 
-  const sortedBatches: readonly PublicCatalogBatch[] = useMemo(() => {
-    const items = currentResult?.page?.items ?? [];
-    if (activeFilters.sortBy === 'price_asc') {
-      return [...items].sort(
-        (a, b) =>
-          (a.minPackagePrice ?? Number.MAX_SAFE_INTEGER) -
-          (b.minPackagePrice ?? Number.MAX_SAFE_INTEGER)
-      );
-    }
-    if (activeFilters.sortBy === 'price_desc') {
-      return [...items].sort(
-        (a, b) => (b.minPackagePrice ?? 0) - (a.minPackagePrice ?? 0)
-      );
-    }
-    if (activeFilters.sortBy === 'progress_desc') {
-      return [...items].sort(
-        (a, b) => b.currentProgressPercentage - a.currentProgressPercentage
-      );
-    }
-    return items;
-  }, [currentResult, activeFilters.sortBy]);
+  const rawItems = currentResult?.page?.items ?? [];
+  const producerFilteredItems = producerNameParam
+    ? rawItems.filter(
+        (batch) => normalizeText(batch.producerName) === normalizeText(producerNameParam)
+      )
+    : rawItems;
 
-  const totalCount = currentResult?.page?.totalCount ?? 0;
+  const sortedBatches = applyCatalogSort(producerFilteredItems, sortBy);
+  const totalCount = producerNameParam
+    ? sortedBatches.length
+    : (currentResult?.page?.totalCount ?? 0);
 
   const handleSelectCategory = (category: ParentCategoryGroup): void => {
-    setFilterState({
-      slug: category.slug,
-      subcategoryId: null,
-      searchTerm: '',
-      sortBy: 'default',
-      pageIndex: 1,
-    });
     setSearchParams({ categoria: category.slug });
   };
 
@@ -156,8 +211,7 @@ export const Catalog: React.FC = () => {
     navigate(`${ROUTES.PUBLIC.CATALOG}/lotes/${batchId}`);
   };
 
-  // Level 1: No category chosen -> Mercado Libre style 8-category card grid
-  if (!selectedCategory) {
+  if (!isExploringBatches) {
     return (
       <main className={styles.page}>
         <CategoryGrid onSelectCategory={handleSelectCategory} />
@@ -165,22 +219,73 @@ export const Catalog: React.FC = () => {
     );
   }
 
-  // Level 2: Category chosen -> Hero banner + subcategory pills + active batches
+  const headerTitle = producerNameParam
+    ? `Lotes de ${producerNameParam}`
+    : initialQuery.trim()
+      ? `Resultados para "${initialQuery.trim()}"`
+      : initialOrder === 'deadline_asc'
+        ? 'Lotes próximos a cerrar'
+        : 'Explorar lotes activos';
+
   return (
     <main className={styles.page}>
-      <CategoryHeroBanner
-        category={selectedCategory}
-        selectedSubcategoryId={activeFilters.subcategoryId}
-        onSelectSubcategory={(subId) =>
-          setFilterState({
-            ...activeFilters,
-            slug: categorySlug,
-            subcategoryId: subId,
-            pageIndex: 1,
-          })
-        }
-        onBackToCategories={handleBackToCategories}
-      />
+      {selectedCategory ? (
+        <CategoryHeroBanner
+          category={selectedCategory}
+          selectedSubcategoryId={subcategoryId}
+          onSelectSubcategory={(subId) =>
+            setFilterState({
+              ...activeFilters,
+              scopeKey,
+              subcategoryId: subId,
+              pageIndex: 1,
+            })
+          }
+          onBackToCategories={handleBackToCategories}
+        />
+      ) : (
+        <div className={styles.content} style={{ paddingBottom: 0 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.65rem',
+              marginBottom: '0.5rem',
+            }}
+          >
+            <button
+              type="button"
+              onClick={handleBackToCategories}
+              style={{
+                alignSelf: 'flex-start',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                border: 'none',
+                background: 'transparent',
+                color: '#d9481e',
+                fontWeight: 700,
+                fontSize: '0.92rem',
+                cursor: 'pointer',
+                padding: '0.35rem 0',
+              }}
+            >
+              <ArrowLeft size={17} aria-hidden="true" />
+              <span>Explorar por categorías</span>
+            </button>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 'clamp(1.4rem, 2.5vw, 1.9rem)',
+                fontWeight: 800,
+                color: '#18110a',
+              }}
+            >
+              {headerTitle}
+            </h1>
+          </div>
+        </div>
+      )}
 
       <div className={styles.content}>
         <div className={styles.toolbar}>
@@ -196,13 +301,13 @@ export const Catalog: React.FC = () => {
               <input
                 type="search"
                 className={styles.searchInput}
-                placeholder="Buscar por nombre"
+                placeholder="Buscar lote por nombre"
                 aria-label="Buscar lote por nombre"
-                value={activeFilters.searchTerm}
+                value={searchTerm}
                 onChange={(event) =>
                   setFilterState({
                     ...activeFilters,
-                    slug: categorySlug,
+                    scopeKey,
                     searchTerm: event.target.value,
                     pageIndex: 1,
                   })
@@ -213,19 +318,20 @@ export const Catalog: React.FC = () => {
             <select
               className={styles.sortSelect}
               aria-label="Ordenar lotes por"
-              value={activeFilters.sortBy}
+              value={sortBy}
               onChange={(event) =>
                 setFilterState({
                   ...activeFilters,
-                  slug: categorySlug,
+                  scopeKey,
                   sortBy: event.target.value as SortCriterion,
                 })
               }
             >
               <option value="default">Ordenar por: Todos</option>
+              <option value="deadline_asc">Próximos a cerrar</option>
+              <option value="progress_desc">Mayor progreso</option>
               <option value="price_asc">Menor precio</option>
               <option value="price_desc">Mayor precio</option>
-              <option value="progress_desc">Mayor progreso</option>
             </select>
           </div>
         </div>
@@ -238,19 +344,19 @@ export const Catalog: React.FC = () => {
 
         {currentResult && !currentResult.page && (
           <div className={styles.feedbackState}>
-            <Toast message="No pudimos cargar los lotes de esta categoría." variant="error" />
+            <Toast message="No pudimos cargar los lotes disponibles." variant="error" />
             <Button onClick={() => setAttempt((prev) => prev + 1)}>Reintentar</Button>
           </div>
         )}
 
         {currentResult?.page && sortedBatches.length === 0 && (
           <div className={styles.feedbackState}>
-            <output>No hay lotes activos disponibles en esta categoría por el momento.</output>
+            <output>No hay lotes activos que coincidan con este filtro por el momento.</output>
           </div>
         )}
 
         {sortedBatches.length > 0 && (
-          <ul className={styles.batchesGrid} aria-label="Lotes activos de la categoría">
+          <ul className={styles.batchesGrid} aria-label="Lotes activos">
             {sortedBatches.map((batch) => (
               <li key={batch.id}>
                 <CatalogBatchCard batch={batch} onReserveClick={handleReserveClick} />
@@ -259,16 +365,16 @@ export const Catalog: React.FC = () => {
           </ul>
         )}
 
-        {totalCount > PAGE_SIZE && (
+        {!producerNameParam && totalCount > PAGE_SIZE && (
           <Pagination
-            currentPage={activeFilters.pageIndex}
+            currentPage={pageIndex}
             totalPages={Math.ceil(totalCount / PAGE_SIZE)}
             totalRecords={totalCount}
             pageSize={PAGE_SIZE}
             onPageChange={(newPage) =>
               setFilterState({
                 ...activeFilters,
-                slug: categorySlug,
+                scopeKey,
                 pageIndex: newPage,
               })
             }

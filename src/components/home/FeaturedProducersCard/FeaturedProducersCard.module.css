@@ -1,0 +1,118 @@
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.topContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.headerBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--color-espresso, #18110a);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-ash-brown, #63584f);
+  line-height: 1.4;
+}
+
+.producersList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.producerButton {
+  width: 100%;
+  min-height: 76px;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--color-border-subtle, #ebe4d8);
+  border-radius: 18px;
+  background-color: #fffdf9;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.producerButton:hover {
+  background-color: #faf3e8;
+  border-color: var(--color-terracotta, #d9481e);
+  transform: translateY(-1px);
+}
+
+.producerButton:focus-visible {
+  outline: 3px solid var(--color-espresso, #18110a);
+  outline-offset: 2px;
+}
+
+.avatarBox {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.producerMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.producerName {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-espresso, #18110a);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.producerLocality {
+  font-size: 0.88rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.batchesBadge {
+  align-self: flex-start;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background-color: #eef6f1;
+  color: var(--color-emerald, #1e6f43);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.footerNote {
+  margin: 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border-subtle, #f0ece4);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--color-ash-brown, #63584f);
+}

@@ -1,0 +1,134 @@
+.framedBanner {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-card, 18px);
+  overflow: hidden;
+  background-color: var(--color-warm-ivory, #fffdf9);
+  background-image: url('@/assets/images/fondoInvitacionRegistro.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 2.75rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.15rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .framedBanner {
+    padding: 3.5rem 3.25rem;
+  }
+}
+
+.closeIconButton {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-border-subtle, #e6dfd5);
+  background-color: rgba(255, 253, 249, 0.95);
+  color: var(--color-espresso, #18110a);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(24, 17, 10, 0.12);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.closeIconButton:hover {
+  background-color: var(--color-terracotta, #d9481e);
+  border-color: var(--color-terracotta, #d9481e);
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.closeIconButton:focus-visible {
+  outline: 3px solid var(--color-espresso, #18110a);
+  outline-offset: 2px;
+}
+
+.logoBadge {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin-bottom: 0.15rem;
+}
+
+.batchHighlight {
+  display: inline-block;
+  padding: 0.35rem 0.95rem;
+  border-radius: var(--radius-pill, 9999px);
+  background-color: #fff3d6;
+  border: 1px solid var(--color-amber-honey, #ffb703);
+  color: var(--color-espresso, #18110a);
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: 700;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  font-weight: 800;
+  color: var(--color-espresso, #18110a);
+  line-height: 1.25;
+  max-width: 24ch;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-body, 1rem);
+  line-height: 1.5;
+  color: var(--color-ash-brown, #63584f);
+  max-width: 40ch;
+}
+
+.actionsGroup {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.primaryAction {
+  width: 100%;
+  min-height: var(--button-height-large, 52px);
+  font-weight: 700;
+}
+
+.secondaryAction {
+  width: 100%;
+  min-height: var(--target-size-min, 48px);
+  background-color: var(--color-surface-white, #ffffff);
+  color: var(--color-espresso, #18110a);
+}
+
+.dismissButton {
+  margin-top: 0.25rem;
+  min-height: var(--target-size-min, 48px);
+  padding: 0.25rem 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ash-brown, #63584f);
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.dismissButton:hover {
+  color: var(--color-terracotta, #d9481e);
+  text-decoration: underline;
+}

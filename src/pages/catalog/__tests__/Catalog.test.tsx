@@ -41,19 +41,31 @@ describe('Public categories and batch catalog', () => {
   });
 
   it('keeps the category while searching and recovers from an empty result', async () => {
-    const get = jest.spyOn(BatchService.prototype, 'getPublicActiveBatches')
+    const get = jest
+      .spyOn(BatchService.prototype, 'getPublicActiveBatches')
       .mockImplementation(async filter => {
         const items = filter?.search === 'sin coincidencia' ? [] : [mockCoffeeBatch];
         return { items, totalCount: items.length, pageIndex: 1, pageSize: 12 };
       });
-    render(<MemoryRouter><Catalog /></MemoryRouter>);
-    await userEvent.click(screen.getByRole('button', { name: 'Explorar categoría Café y Derivados' }));
-    const search = await screen.findByPlaceholderText('Buscar por nombre');
+    render(
+      <MemoryRouter>
+        <Catalog />
+      </MemoryRouter>
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Explorar categoría Café y Derivados' })
+    );
+    const search = await screen.findByPlaceholderText('Buscar lote por nombre');
     fireEvent.change(search, { target: { value: 'sin coincidencia' } });
     expect(await screen.findByText(/No hay lotes activos/)).toBeVisible();
-    expect(get).toHaveBeenLastCalledWith(expect.objectContaining({ categoryId: 5, search: 'sin coincidencia' }), expect.any(AbortSignal));
+    expect(get).toHaveBeenLastCalledWith(
+      expect.objectContaining({ categoryId: 5, search: 'sin coincidencia' }),
+      expect.any(AbortSignal)
+    );
     fireEvent.change(search, { target: { value: '' } });
-    expect(await screen.findByRole('button', { name: /Apartar paquetes del lote Café/ })).toBeVisible();
+    expect(
+      await screen.findByRole('button', { name: /Apartar paquetes del lote Café/ })
+    ).toBeVisible();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '47');
   });
 
@@ -114,7 +126,7 @@ describe('Public categories and batch catalog', () => {
     );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No pudimos cargar los lotes de esta categoría.'
+      'No pudimos cargar los lotes disponibles.'
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -123,7 +135,7 @@ describe('Public categories and batch catalog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Café en grano' }));
 
     expect(
-      await screen.findByText('No hay lotes activos disponibles en esta categoría por el momento.')
+      await screen.findByText('No hay lotes activos que coincidan con este filtro por el momento.')
     ).toBeVisible();
     expect(getPublicBatches).toHaveBeenLastCalledWith(
       expect.objectContaining({ categoryId: 6 }),

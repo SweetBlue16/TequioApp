@@ -56,12 +56,15 @@ export const RoleSelector: React.FC<RoleSelectorProps> = ({ onSelectRole }) => {
           </div>
           <span className={styles.roleLabel}>Comprador</span>
         </button>
+      </div>
 
-          <div className={styles.forgotPasswordWrapper}>
-            <TextLink variant="terracotta" to="/verificar">
-              ¿Ya tienes una cuenta? Verifica tu correo
-            </TextLink>
-          </div>
+      <div className={styles.forgotPasswordWrapper}>
+        <TextLink variant="terracotta" to="/verificar">
+          ¿Ya tienes una cuenta? Verifica tu correo
+        </TextLink>
+        <TextLink variant="espresso" to="/login">
+          Iniciar sesión
+        </TextLink>
       </div>
     </Card>
   );

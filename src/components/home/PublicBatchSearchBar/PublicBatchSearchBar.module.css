@@ -1,0 +1,202 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+}
+
+.inputContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  background-color: var(--color-surface-white, #ffffff);
+  border: 1.5px solid var(--color-border-subtle, #e6dfd5);
+  border-radius: 999px;
+  padding: 0 0.75rem 0 1.1rem;
+  box-shadow: 0 4px 12px rgba(24, 17, 10, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inputContainer:focus-within {
+  border-color: var(--color-terracotta, #d9481e);
+  box-shadow: 0 4px 16px rgba(217, 72, 30, 0.14);
+}
+
+.searchIcon {
+  color: var(--color-ash-brown, #63584f);
+  flex-shrink: 0;
+  margin-right: 0.65rem;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--color-espresso, #18110a);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 500;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-ash-brown, #63584f);
+}
+
+.clearButton {
+  min-width: 36px;
+  min-height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ash-brown, #63584f);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.clearButton:hover {
+  background-color: #f3ede4;
+  color: var(--color-espresso, #18110a);
+}
+
+/* Results dropdown */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background-color: var(--color-surface-white, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e6dfd5);
+  border-radius: 18px;
+  box-shadow: 0 12px 28px rgba(24, 17, 10, 0.12);
+  overflow: hidden;
+}
+
+.resultsList {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.resultButton {
+  width: 100%;
+  min-height: 60px;
+  padding: 0.55rem 0.75rem;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s ease;
+}
+
+.resultButton:hover,
+.resultButton:focus-visible {
+  background-color: #faf5ed;
+  outline: none;
+}
+
+.thumbnail {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: #f3ede4;
+}
+
+.thumbnailFallback {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background-color: #f3ede4;
+  color: var(--color-ash-brown, #63584f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.itemInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.itemTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-espresso, #18110a);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itemMeta {
+  font-size: 0.8rem;
+  color: var(--color-ash-brown, #63584f);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.priceColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 0.15rem;
+}
+
+.itemPrice {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-emerald, #1e6f43);
+}
+
+.itemProgress {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-terracotta, #d9481e);
+}
+
+.emptyState {
+  padding: 1.15rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-ash-brown, #63584f);
+}
+
+.viewAllButton {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-top: 1px solid var(--color-border-subtle, #f0ece4);
+  background-color: #fffdf9;
+  color: var(--color-terracotta, #d9481e);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.viewAllButton:hover {
+  background-color: #faf3e8;
+}

@@ -14,6 +14,8 @@ import {
 import { ROUTES } from '@/constants/routes';
 import { batchService } from '@/services/batches/BatchService';
 import type { PublicBatchPageResponse, PublicCatalogBatch } from '@/types/batch/Batch';
+import { deliveryPointService } from '@/services/deliveryPoints/DeliveryPointService';
+import type { DeliveryPoint } from '@/types/deliveryPoint/DeliveryPoint';
 import styles from './Catalog.module.css';
 
 const PAGE_SIZE = 12;
@@ -24,6 +26,7 @@ type SortCriterion = 'default' | 'price_asc' | 'price_desc' | 'progress_desc' | 
 interface CatalogFilterState {
   readonly scopeKey: string;
   readonly subcategoryId: number | null;
+  readonly deliveryPointId?: number;
   readonly searchTerm: string;
   readonly sortBy: SortCriterion;
   readonly pageIndex: number;
@@ -139,11 +142,49 @@ export const Catalog: React.FC = () => {
     ? (subcategoryId ?? selectedCategory.id)
     : undefined;
 
-  // When filtering by producer, fetch broader pool so client-side producer matching works even if API search only checks batch/product names
   const effectivePageSize = producerNameParam ? PRODUCER_FETCH_SIZE : PAGE_SIZE;
   const effectivePage = producerNameParam ? 1 : pageIndex;
 
-  const requestKey = `${activeCategoryId ?? 'all'}:${producerNameParam}:${searchTerm.trim()}:${effectivePage}:${attempt}`;
+  const [points, setPoints] = useState<readonly DeliveryPoint[]>([]);
+  const [pointsFailed, setPointsFailed] = useState(false);
+  const [pointAttempt, setPointAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!isExploringBatches) return;
+
+    let active = true;
+
+    async function loadPoints() {
+      try {
+        const available: DeliveryPoint[] = [];
+        let page = 1;
+        let loaded = 0;
+
+        while (active) {
+          const response = await deliveryPointService.getDeliveryPoints(page, 100);
+          available.push(...response.items.filter(point => point.isActive));
+          loaded += response.items.length;
+
+          if (!response.items.length || loaded >= response.totalCount) break;
+
+          page++;
+        }
+
+        if (active) {
+          setPoints(available);
+          setPointsFailed(false);
+        }
+      } catch {
+        if (active) setPointsFailed(true);
+      }
+    }
+
+    void loadPoints();
+
+    return () => { active = false; };
+  }, [isExploringBatches, pointAttempt]);
+
+  const requestKey = `${activeCategoryId ?? 'all'}:${producerNameParam}:${activeFilters.deliveryPointId ?? 'all'}:${searchTerm.trim()}:${effectivePage}:${effectivePageSize}:${attempt}`;
   const currentResult = queryState?.requestKey === requestKey ? queryState : null;
 
   useEffect(() => {
@@ -158,6 +199,7 @@ export const Catalog: React.FC = () => {
         const response = await batchService.getPublicActiveBatches(
           {
             categoryId: activeCategoryId,
+            deliveryPointId: activeFilters.deliveryPointId,
             search: searchTerm.trim() || undefined,
             page: effectivePage,
             pageSize: effectivePageSize,
@@ -181,6 +223,7 @@ export const Catalog: React.FC = () => {
   }, [
     isExploringBatches,
     activeCategoryId,
+    activeFilters.deliveryPointId,
     searchTerm,
     effectivePage,
     effectivePageSize,
@@ -315,6 +358,25 @@ export const Catalog: React.FC = () => {
               />
             </div>
 
+            {pointsFailed && (
+              <div>
+                <Toast message="No pudimos cargar los puntos de entrega." variant="error" />
+                <Button onClick={() => setPointAttempt(value => value + 1)}>Reintentar puntos</Button>
+              </div>
+            )}
+            <select
+              aria-label="Punto de entrega"
+              className={styles.sortSelect}
+              value={activeFilters.deliveryPointId ?? ''}
+              onChange={event => setFilterState({
+                ...activeFilters,
+                deliveryPointId: Number(event.target.value) || undefined,
+                pageIndex: 1,
+              })}
+            >
+              <option value="">Todos los puntos de entrega</option>
+              {points.map(point => <option key={point.id} value={point.id}>{point.name}</option>)}
+            </select>
             <select
               className={styles.sortSelect}
               aria-label="Ordenar lotes por"

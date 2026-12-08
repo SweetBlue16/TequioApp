@@ -104,6 +104,9 @@ const StripeCardCheckoutForm: React.FC<StripeCardCheckoutFormProps> = ({
       });
 
       if (result.error) {
+        if (result.error.payment_intent?.id) {
+          await onConfirmPayment(result.error.payment_intent.id);
+        }
         setStripeError(
           result.error.message || 'No se pudo procesar la tarjeta. Verifica los datos e intenta de nuevo.'
         );

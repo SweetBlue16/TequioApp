@@ -34,7 +34,14 @@ export interface AdminSidebarProps {
   onLogout?: () => void;
 }
 
+const statisticsOption: AdminNavOption = {
+  label: 'Consultar estadísticas',
+  to: ROUTES.ADMIN.STATISTICS,
+  iconSrc: logoTequio,
+};
+
 const ADMIN_NAV_OPTIONS: readonly AdminNavOption[] = [
+  statisticsOption,
   {
     label: 'Gestionar perfil',
     to: ROUTES.ADMIN.PROFILE,
@@ -53,6 +60,7 @@ const ADMIN_NAV_OPTIONS: readonly AdminNavOption[] = [
 ] as const;
 
 const MASTER_ADMIN_NAV_OPTIONS: readonly AdminNavOption[] = [
+  statisticsOption,
   {
     label: 'Gestionar perfil',
     to: ROUTES.ADMIN.PROFILE,

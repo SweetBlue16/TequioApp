@@ -32,6 +32,8 @@ export const MyPurchases: React.FC = () => {
   const [hasError, setHasError] = useState<boolean>(false);
   const [attempt, setAttempt] = useState<number>(0);
   const [filter, setFilter] = useState<DeliveryFilter>('all');
+  const [downloadError, setDownloadError] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<BuyerOrderReceipt | null>(null);
 
   useEffect(() => {
@@ -81,6 +83,18 @@ export const MyPurchases: React.FC = () => {
     setAttempt((prev) => prev + 1);
   };
 
+  async function downloadReceipt(order: BuyerOrderReceipt) {
+    setDownloadError(false);
+    setDownloading(true);
+    try {
+      await orderService.downloadReceipt(order.orderId);
+    } catch {
+      setDownloadError(true);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   if (selectedOrder) {
     return (
       <main className={styles.pageContainer}>
@@ -95,10 +109,11 @@ export const MyPurchases: React.FC = () => {
             <span>Mis compras</span>
           </button>
 
-          <Button variant="outline" onClick={() => window.print()}>
+          {selectedOrder.receiptAvailable && <Button variant="outline" disabled={downloading} onClick={() => downloadReceipt(selectedOrder)}>
             <Printer size={18} aria-hidden="true" />
-            <span>Imprimir comprobante</span>
-          </Button>
+            <span>Descargar comprobante PDF</span>
+          </Button>}
+          {downloadError && <Toast variant="error" message="No pudimos descargar el comprobante." />}
         </div>
 
         <OrderReceiptCard receipt={selectedOrder} buyerName={buyerFullName} />
@@ -195,7 +210,7 @@ export const MyPurchases: React.FC = () => {
 
                 <div className={styles.orderRightSide}>
                   <span className={styles.totalAmount}>{formatCurrency(order.totalPaid)}</span>
-                  <Button onClick={() => setSelectedOrder(order)}>
+                  <Button onClick={() => { setDownloadError(false); setSelectedOrder(order); }}>
                     <Receipt size={18} aria-hidden="true" />
                     <span>Ver comprobante</span>
                   </Button>

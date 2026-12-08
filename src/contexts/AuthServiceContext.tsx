@@ -5,6 +5,7 @@ import { TokenStorage } from '@/services/auth/TokenStorage';
 import { decodeSession, type Session } from '@/services/auth/decodeSession';
 import type { LoginRequest } from '@/types/login/LoginRequest';
 import type { ProfileServiceInterface, UserProfile } from '@/services/profile/ProfileService';
+import { LoginChallengeRequired } from '@/types/login/LoginResponse';
 import { AuthContext } from './AuthContext';
 
 interface AuthServiceProviderProps {
@@ -75,6 +76,7 @@ export const AuthServiceProvider: React.FC<AuthServiceProviderProps> = ({ authSe
 
   const login = useCallback(async (request: LoginRequest): Promise<Session> => {
       const response = await authService.login(request);
+      if (response.challengeId !== undefined) throw new LoginChallengeRequired(response.challengeId);
       const restored = decodeSession(response.token);
       if (!restored) {
         storage.clearToken();

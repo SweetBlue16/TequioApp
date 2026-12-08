@@ -123,6 +123,51 @@ describe('Public detail and buyer checkout', () => {
     expect(confirmCardPayment).not.toHaveBeenCalled();
   });
 
+  it('starts a new reservation only after the API confirms stock release on card decline', async () => {
+    const reserve = jest.spyOn(orderService, 'createOrder').mockResolvedValue(order);
+    const reconcile = jest.spyOn(orderService, 'confirmOrderPayment')
+      .mockRejectedValue(new OrderRequestError('Apartado liberado', 410));
+    confirmCardPayment.mockResolvedValue({ error: { payment_intent: { id: 'pi_declined' }, message: 'Rechazada' } });
+    open('/catalogo/lotes/2/apartar');
+    await click(/Aumentar cantidad/);
+    await click('Continuar al pago');
+    fireEvent.change(await screen.findByPlaceholderText(/Sofía/), { target: { value: 'Ana Sol' } });
+
+    await click('Validar pago');
+    expect(reconcile).toHaveBeenCalledWith(order.orderId, 'pi_declined');
+    await click('Continuar al pago');
+    expect(reserve).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers the downloadable file only for eligible purchases and permits a failed download to be retried', async () => {
+    const purchase = {
+      orderId: 9, orderFolio: 'TQ-9', batchId: 2, batchName: 'Cosecha', baseProductName: 'Café',
+      producerName: 'Ana', deliveryPointName: 'Xalapa', deliveryPointAddress: 'Centro',
+      transactionDateIso: '2026-05-03', formattedTransactionDate: '3 de mayo', totalPaid: 40,
+      paymentStatus: 'Paid', paymentReference: null, deliveryCode: null, deliveryStatus: 'Delivered',
+      deliveryValidationDate: null, details: [], receiptAvailable: true,
+    };
+    jest.spyOn(orderService, 'getMyOrders').mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue([purchase, { ...purchase, orderId: 10, orderFolio: 'TQ-10', deliveryStatus: 'Pending', receiptAvailable: false }]);
+    const download = jest.spyOn(orderService, 'downloadReceipt').mockRejectedValueOnce(new Error('offline')).mockResolvedValue();
+    open('/mis-compras');
+
+    await click('Reintentar');
+    await screen.findByText('TQ-9');
+    await click('Pendientes de entrega');
+    expect(screen.queryByText('TQ-9')).toBeNull();
+    await click('Ver comprobante');
+    expect(screen.queryByRole('button', { name: 'Descargar comprobante PDF' })).toBeNull();
+    await click('Volver al listado de mis compras');
+    await click('Entregadas');
+    await click('Ver comprobante');
+    await click('Descargar comprobante PDF');
+    expect(await screen.findByText('No pudimos descargar el comprobante.')).toBeVisible();
+    await click('Descargar comprobante PDF');
+    expect(download).toHaveBeenCalledTimes(2);
+    expect(download).toHaveBeenLastCalledWith(9);
+  });
+
   it('enforces inventory, retries payment and issues one receipt after the server confirms', async () => {
     const reserve = jest.spyOn(orderService, 'createOrder').mockResolvedValue(order);
     const confirm = jest.spyOn(orderService, 'confirmOrderPayment').mockResolvedValue();
@@ -150,7 +195,7 @@ describe('Public detail and buyer checkout', () => {
     await click('Continuar al pago');
     await click('Validar pago');
     expect(await screen.findByText(/Ingresa el nombre/)).toBeVisible();
-    fireEvent.change(screen.getByPlaceholderText(/Sofía/), { target: { value: 'Ana Sol' } });
+    fireEvent.change(await screen.findByPlaceholderText(/Sofía/), { target: { value: 'Ana Sol' } });
     await click('Validar pago');
     expect(await screen.findByText('Pago rechazado')).toBeVisible();
     await click('Validar pago');

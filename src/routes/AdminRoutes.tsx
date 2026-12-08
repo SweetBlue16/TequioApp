@@ -1,3 +1,4 @@
+import { DashboardPage } from '@/pages/dashboards/DashboardPage';
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProfilePage } from '@/pages/profile/ProfilePage';
@@ -19,6 +20,7 @@ export const AdminRoutes: React.FC<Readonly<{ onLogoutNavigationError: () => voi
     <Routes>
       <Route element={<Admin onLogoutNavigationError={onLogoutNavigationError} />}>
         <Route path="perfil" element={<ProfilePage />} />
+        <Route path="estadisticas" element={<DashboardPage scope="admin" />} />
         <Route index element={<AdminWelcome />} />
         <Route path="puntos-entrega" element={<DeliveryPoints />} />
         <Route path="puntos-entrega/nuevo" element={<AddDeliveryPoint />} />

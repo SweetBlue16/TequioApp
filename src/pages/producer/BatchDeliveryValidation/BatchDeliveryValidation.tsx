@@ -1,3 +1,4 @@
+import { dashboardService } from '@/services/reports/dashboardService';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Check, Package, ShieldCheck, Clock } from 'lucide-react';
@@ -42,6 +43,7 @@ export const BatchDeliveryValidation: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
+  const [exportingManifest, setExportingManifest] = useState(false);
   const batchId = Number(id);
   const isValidBatchId = Number.isFinite(batchId) && batchId > 0;
 
@@ -194,6 +196,17 @@ export const BatchDeliveryValidation: React.FC = () => {
       )
     : '#';
 
+  async function downloadManifest() {
+    setExportingManifest(true);
+    try {
+      await dashboardService.manifest(batchId);
+    } catch {
+      setToastMessage('No pudimos descargar el manifiesto de entrega.');
+    } finally {
+      setExportingManifest(false);
+    }
+  }
+
   return (
     <div className={styles.pageContainer}>
       <header className={styles.headerRow}>
@@ -217,6 +230,8 @@ export const BatchDeliveryValidation: React.FC = () => {
 
       {!isLoading && batch && (
         <>
+          {batch.status === 'confirmed' &&
+            <Button disabled={exportingManifest} onClick={downloadManifest}>Descargar manifiesto XLSX</Button>}
           <DeliveryProgressBanner
             deliveredOrders={deliveriesSummary.deliveredOrders}
             totalPaidOrders={deliveriesSummary.totalPaidOrders}

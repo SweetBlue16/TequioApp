@@ -45,6 +45,7 @@ export interface BuyerOrderPackageDetail {
  * Complete order and receipt representation returned by GET /api/v1/orders/me.
  */
 export interface BuyerOrderReceipt {
+  readonly receiptAvailable?: boolean;
   readonly orderId: number;
   readonly orderFolio: string;
   readonly batchId: number;

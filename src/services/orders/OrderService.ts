@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { downloadBlob } from '@/utils/downloadBlob';
 import { createClient } from '@/services/api';
 import { TokenStorage } from '@/services/auth/TokenStorage';
 import type {
@@ -19,6 +20,7 @@ import type {
 export interface OrderServiceInterface {
   createOrder(payload: CreateOrderPayload): Promise<CreateOrderResult>;
   confirmOrderPayment(orderId: number, paymentIntentId: string): Promise<void>;
+  downloadReceipt(orderId: number): Promise<void>;
   getMyOrders(): Promise<readonly BuyerOrderReceipt[]>;
   getBatchConfirmedDeliveries(batchId: number): Promise<BatchDeliveriesSummary>;
   previewDeliveryCode(deliveryCode: string, batchId?: number): Promise<DeliveryPreviewResult>;
@@ -47,6 +49,7 @@ interface BackendOrderDetailDto {
 }
 
 interface BackendBuyerOrderHistoryDto {
+  readonly receiptAvailable?: boolean;
   readonly orderId: number;
   readonly batchId: number;
   readonly batchName: string;
@@ -173,6 +176,7 @@ const mapOrderDetail = (dto: BackendOrderDetailDto): BuyerOrderPackageDetail => 
 
 const mapBuyerOrderReceipt = (dto: BackendBuyerOrderHistoryDto): BuyerOrderReceipt => ({
   orderId: dto.orderId,
+  receiptAvailable: dto.receiptAvailable === true,
   orderFolio: buildOrderFolio(dto.orderId, dto.transactionDate),
   batchId: dto.batchId,
   batchName: dto.batchName,
@@ -223,6 +227,7 @@ const resolveOrderErrorMessage = (error: unknown): { message: string; statusCode
   if (axios.isAxiosError(error)) {
     const status = error.response?.status;
     const serverMessage =
+      typeof error.response?.data?.error === 'string' ? error.response.data.error :
       typeof error.response?.data?.detail === 'string'
         ? error.response.data.detail
         : typeof error.response?.data?.message === 'string'
@@ -235,6 +240,9 @@ const resolveOrderErrorMessage = (error: unknown): { message: string; statusCode
       return { message: serverMessage, statusCode: status };
     }
 
+    if (status === 410) {
+      return { message: 'El pago fue rechazado y los paquetes quedaron disponibles.', statusCode: status };
+    }
     if (status === 409) {
       return {
         message: 'Este código de entrega ya fue utilizado o no se puede procesar.',
@@ -313,6 +321,11 @@ export class OrderService implements OrderServiceInterface {
       const resolved = resolveOrderErrorMessage(error);
       throw new OrderRequestError(resolved.message, resolved.statusCode);
     }
+  }
+
+  public async downloadReceipt(orderId: number): Promise<void> {
+    const response = await this.apiClient.get<Blob>(`/reports/receipts/${orderId}`, { responseType: 'blob' });
+    downloadBlob(response.data, `comprobante-${orderId}.pdf`);
   }
 
   public async getMyOrders(): Promise<readonly BuyerOrderReceipt[]> {

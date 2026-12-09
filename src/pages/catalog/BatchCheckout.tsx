@@ -193,6 +193,12 @@ export const BatchCheckout: React.FC = () => {
       setConfirmedReceipt(receipt);
       setPhase('receipt');
     } catch (error) {
+      if (error instanceof OrderRequestError && error.statusCode === 410) {
+        setReservedSelection(undefined);
+        setPendingOrder(null);
+        setPhase('packages');
+        setAttempt(previous => previous + 1);
+      }
       const message =
         error instanceof Error
           ? error.message

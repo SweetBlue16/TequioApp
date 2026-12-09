@@ -36,6 +36,7 @@ export const ROUTES = {
   },
   ADMIN: {
     ROOT: '/admin',
+    STATISTICS: '/admin/estadisticas',
     PROFILE: '/admin/perfil',
     DELIVERY_POINTS: '/admin/puntos-entrega',
     NEW_DELIVERY_POINT: '/admin/puntos-entrega/nuevo',

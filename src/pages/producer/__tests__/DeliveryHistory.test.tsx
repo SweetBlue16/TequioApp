@@ -1,3 +1,4 @@
+import { dashboardService } from '@/services/reports/dashboardService';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { batch } from '@/test/fixtures/producerBatch';
@@ -35,6 +36,18 @@ async function click(name: string | RegExp) {
 
 describe('Delivery and purchase history', () => {
   afterEach(() => { jest.restoreAllMocks(); http.get.mockReset(); http.post.mockReset(); });
+
+  it('offers a retryable manifest download for the selected confirmed batch', async () => {
+    jest.spyOn(batchService, 'getBatchById').mockResolvedValue(confirmed);
+    http.get.mockResolvedValue({ data: { items: [], totalPaidOrders: 0, deliveredOrders: 0 } });
+    const download = jest.spyOn(dashboardService, 'manifest').mockRejectedValueOnce(new Error()).mockResolvedValue();
+    open('/panel-vendedor/validar-entrega/2');
+    await click('Descargar manifiesto XLSX');
+    expect(await screen.findByText('No pudimos descargar el manifiesto de entrega.')).toBeVisible();
+    await click('Descargar manifiesto XLSX');
+    expect(download).toHaveBeenCalledTimes(2);
+    expect(download).toHaveBeenLastCalledWith(2);
+  });
 
   it('previews a delivery and refreshes delivered packages only after confirmation', async () => {
     jest.spyOn(batchService, 'getBatchById').mockResolvedValue(confirmed);

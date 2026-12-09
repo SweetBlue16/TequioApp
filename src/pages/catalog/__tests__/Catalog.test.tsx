@@ -1,3 +1,4 @@
+import { deliveryPointService } from '@/services/deliveryPoints/DeliveryPointService';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -36,8 +37,62 @@ const mockCoffeeBatch: PublicCatalogBatch = {
 };
 
 describe('Public categories and batch catalog', () => {
+  beforeEach(() => {
+    jest.spyOn(deliveryPointService, 'getDeliveryPoints').mockResolvedValue({
+      pageSize: 100, pageIndex: 1, totalCount: 0, items: [],
+    });
+  });
+
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it('combines the delivery point with its category and clears only the point', async () => {
+    const point = {
+      id: 3, name: 'Parque Hidalgo', street: 'Centro', number: '1', neighborhood: 'Centro',
+      zipCode: '91000', city: 'Xalapa', references: null, businessHours: '09–17',
+      latitude: 19.5, longitude: -96.9, isActive: true,
+    };
+    jest.mocked(deliveryPointService.getDeliveryPoints).mockResolvedValue({
+      items: [point, { ...point, id: 4, name: 'Punto cerrado', isActive: false }],
+      totalCount: 2, pageSize: 100, pageIndex: 1,
+    });
+    const get = jest.spyOn(BatchService.prototype, 'getPublicActiveBatches').mockResolvedValue({
+      items: [mockCoffeeBatch], totalCount: 1, pageIndex: 1, pageSize: 12,
+    });
+    render(<MemoryRouter><Catalog /></MemoryRouter>);
+    await userEvent.click(screen.getByRole('button', { name: 'Explorar categoría Café y Derivados' }));
+    await screen.findByRole('option', { name: point.name });
+    expect(screen.queryByRole('option', { name: 'Punto cerrado' })).toBeNull();
+    const selector = screen.getByRole('combobox', { name: 'Punto de entrega' });
+    await userEvent.selectOptions(selector, '3');
+    expect(get).toHaveBeenLastCalledWith(expect.objectContaining({
+      categoryId: 5, deliveryPointId: 3, page: 1,
+    }), expect.any(AbortSignal));
+    await userEvent.selectOptions(selector, '');
+    expect(get).toHaveBeenLastCalledWith(expect.objectContaining({
+      categoryId: 5, deliveryPointId: undefined,
+    }), expect.any(AbortSignal));
+  });
+
+  it('recovers the pickup directory and reads a later page before presenting available points', async () => {
+    const point = {
+      id: 8, name: 'Mercado', street: 'Centro', number: '1', neighborhood: 'Centro', zipCode: '91000',
+      city: 'Xalapa', references: null, businessHours: '09–17', latitude: 19.5, longitude: -96.9, isActive: true,
+    };
+    const points = jest.mocked(deliveryPointService.getDeliveryPoints)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ items: [{ ...point, isActive: false }], totalCount: 2, pageIndex: 1, pageSize: 1 })
+      .mockResolvedValueOnce({ items: [point], totalCount: 2, pageIndex: 2, pageSize: 1 });
+    jest.spyOn(BatchService.prototype, 'getPublicActiveBatches').mockResolvedValue({
+      items: [], totalCount: 0, pageIndex: 1, pageSize: 12,
+    });
+    render(<MemoryRouter><Catalog /></MemoryRouter>);
+    await userEvent.click(screen.getByRole('button', { name: 'Explorar categoría Café y Derivados' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Reintentar puntos' }));
+    expect(await screen.findByRole('option', { name: 'Mercado' })).toBeInTheDocument();
+    expect(points).toHaveBeenLastCalledWith(2, 100);
+    expect(screen.queryByText('No pudimos cargar los puntos de entrega.')).toBeNull();
   });
 
   it('keeps the category while searching and recovers from an empty result', async () => {

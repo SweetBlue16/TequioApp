@@ -1,5 +1,6 @@
 import type { LoginRequest } from '@/types/login/LoginRequest';
 import { useSession } from '@/contexts/AuthContext';
+import { LoginChallengeRequired } from '@/types/login/LoginResponse';
 import React, { useState } from 'react';
 import styles from './Login.module.css';
 import InputField from '@/components/common/InputField';
@@ -26,6 +27,8 @@ const ROLE_DEFAULT_ROUTES: Record<number, string> = {
 export const Login: React.FC = () => {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [challengeId, setChallengeId] = useState<string>();
+  const [code, setCode] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [notification, setNotification] = useState<{
@@ -79,7 +82,8 @@ export const Login: React.FC = () => {
     try {
       const loginRequest: LoginRequest = {
         email: identifier.trim(),
-        password: password,
+        password,
+        ...(challengeId && { challengeId, verificationCode: code }),
       };
 
       const session = await login(loginRequest);
@@ -88,9 +92,15 @@ export const Login: React.FC = () => {
       void navigate(from?.startsWith('/') && !from.startsWith('//') ? from : defaultRoute, {
         replace: true,
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof LoginChallengeRequired) {
+        setChallengeId(error.challengeId);
+        setCode('');
+        setNotification(null);
+        return;
+      }
       setNotification({
-        message: 'Credenciales incorrectas o error de conexión.',
+        message: challengeId ? 'Verifica el código o solicita uno nuevo.' : 'Credenciales incorrectas o error de conexión.',
         variant: 'error',
       });
     } finally {
@@ -149,6 +159,15 @@ export const Login: React.FC = () => {
               maxLength={64}
             />
 
+            {challengeId && <>
+              <InputField aria-label="Código de acceso" placeholder="Código de acceso"
+                value={code} onChange={event => setCode(event.target.value)} maxLength={6} />
+              <Button type="button" variant="outline" onClick={() => {
+                setChallengeId(undefined);
+                setCode('');
+                setNotification(null);
+              }}>Volver a iniciar sesión para solicitar otro código</Button>
+            </>}
             <div className={styles.buttonWrapper}>
               <Button
                 type="submit"
@@ -156,7 +175,7 @@ export const Login: React.FC = () => {
                 className={styles.loginButton}
                 isLoading={isLoggingIn}
               >
-                Iniciar Sesión
+                {challengeId ? 'Verificar código' : 'Iniciar Sesión'}
               </Button>
             </div>
           </form>

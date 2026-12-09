@@ -1,3 +1,4 @@
+import { DashboardPage } from '@/pages/dashboards/DashboardPage';
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Producer } from '@/pages/producer/Producer';
@@ -15,6 +16,7 @@ export const ProducerRoutes: React.FC = () => {
   return (
     <Routes>
       <Route element={<Producer />}>
+        <Route path="estadisticas" element={<DashboardPage scope="producer" />} />
         <Route index element={<ProducerWelcome />} />
         <Route path="productos" element={<Products />} />
         <Route path="productos/nuevo" element={<AddProduct />} />

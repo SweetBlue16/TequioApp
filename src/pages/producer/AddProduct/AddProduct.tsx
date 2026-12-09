@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { Check } from 'lucide-react';
 import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
@@ -22,6 +23,28 @@ const apiClient = createClient(tokenStorage);
 const productService = new ProductService(apiClient);
 const fileService = new FileService(apiClient);
 
+/**
+ * Resolves a human-readable error message from an API or network exception.
+ */
+const resolveSaveErrorMessage = (error: unknown): string => {
+  if (axios.isAxiosError<{ message?: string; mensaje?: string; title?: string }>(error)) {
+    const serverMessage =
+      error.response?.data?.message ??
+      error.response?.data?.mensaje ??
+      error.response?.data?.title;
+
+    if (typeof serverMessage === 'string' && serverMessage.trim().length > 0) {
+      return serverMessage;
+    }
+  }
+
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return error.message;
+  }
+
+  return 'No se pudo registrar el producto. Verifica tu conexión e inténtalo de nuevo.';
+};
+
 export const AddProduct: React.FC = () => {
   const navigate = useNavigate();
   const { session } = useSession();
@@ -32,6 +55,7 @@ export const AddProduct: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleFormSubmit = (data: ProductFormData): void => {
+    setErrorMessage(null);
     setPendingFormData(data);
   };
 
@@ -64,6 +88,7 @@ export const AddProduct: React.FC = () => {
 
     const producerId = session?.userId ? Number(session.userId) : 0;
     if (producerId <= 0) {
+      setPendingFormData(null);
       setErrorMessage('Tu sesión ha expirado. Inicia sesión nuevamente.');
       return;
     }
@@ -85,9 +110,8 @@ export const AddProduct: React.FC = () => {
       setShowSuccessModal(true);
     } catch (error) {
       console.error('Error al registrar el producto base:', error);
-      setErrorMessage(
-        'No se pudo registrar el producto. Verifica tu conexión e inténtalo de nuevo.'
-      );
+      setPendingFormData(null);
+      setErrorMessage(resolveSaveErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }

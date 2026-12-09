@@ -45,11 +45,6 @@ const ADMIN_NAV_OPTIONS: readonly AdminNavOption[] = [
     to: ROUTES.ADMIN.DELIVERY_POINTS,
     iconSrc: logoEditarPuntos,
   },
-  {
-    label: 'Autenticar usuario',
-    to: ROUTES.ADMIN.AUTHENTICATE_USER,
-    iconSrc: logoAutenticar,
-  },
 ] as const;
 
 const MASTER_ADMIN_NAV_OPTIONS: readonly AdminNavOption[] = [

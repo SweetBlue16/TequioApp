@@ -24,25 +24,44 @@ const productService = new ProductService(apiClient);
 const fileService = new FileService(apiClient);
 
 /**
- * Resolves a human-readable error message from an API or network exception.
+ * Maps API or network exceptions into clear, user-friendly Spanish messages
+ * free of technical jargon.
  */
 const resolveSaveErrorMessage = (error: unknown): string => {
-  if (axios.isAxiosError<{ message?: string; mensaje?: string; title?: string }>(error)) {
-    const serverMessage =
-      error.response?.data?.message ??
-      error.response?.data?.mensaje ??
-      error.response?.data?.title;
+  if (axios.isAxiosError(error)) {
+    const data: unknown = error.response?.data;
 
-    if (typeof serverMessage === 'string' && serverMessage.trim().length > 0) {
-      return serverMessage;
+    if (typeof data === 'string' && data.trim().length > 0 && !data.includes('status code')) {
+      return data;
+    }
+
+    if (typeof data === 'object' && data !== null) {
+      const payload = data as Record<string, unknown>;
+      const candidate =
+        payload.message ??
+        payload.mensaje ??
+        payload.detail ??
+        payload.error;
+
+      if (typeof candidate === 'string' && candidate.trim().length > 0) {
+        return candidate;
+      }
+    }
+
+    if (error.response?.status === 400) {
+      return 'La imagen seleccionada no es válida. Elige una foto en formato JPG, PNG o WebP.';
+    }
+
+    if (error.response?.status === 413) {
+      return 'La fotografía es muy pesada. Elige una imagen menor a 5 MB.';
+    }
+
+    if (error.code === 'ECONNABORTED' || !error.response) {
+      return 'No pudimos conectar con el servidor. Revisa tu internet e inténtalo de nuevo.';
     }
   }
 
-  if (error instanceof Error && error.message.trim().length > 0) {
-    return error.message;
-  }
-
-  return 'No se pudo registrar el producto. Verifica tu conexión e inténtalo de nuevo.';
+  return 'No pudimos guardar tu producto en este momento. Inténtalo de nuevo.';
 };
 
 export const AddProduct: React.FC = () => {

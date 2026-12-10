@@ -102,11 +102,12 @@ const extractFeaturedProducers = (
 
 export const Main: React.FC = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useSession();
+  const { isAuthenticated, session } = useSession();
 
   const [activeBatches, setActiveBatches] = useState<readonly PublicCatalogBatch[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [ownBatchWarning, setOwnBatchWarning] = useState<string | null>(null);
   const [guestTargetBatch, setGuestTargetBatch] = useState<PublicCatalogBatch | null>(null);
   const [seasonalLimit, setSeasonalLimit] = useState<number>(INITIAL_VISIBLE_BATCHES);
   const [closingLimit, setClosingLimit] = useState<number>(INITIAL_VISIBLE_BATCHES);
@@ -186,13 +187,24 @@ export const Main: React.FC = () => {
   };
 
   const handleReserveBatch = (batchId: number): void => {
-    if (isAuthenticated) {
-      navigate(buildBatchCheckoutPath(batchId));
+    const found = activeBatches.find((item) => item.id === batchId) ?? null;
+
+    if (!isAuthenticated || !session) {
+      setGuestTargetBatch(found);
       return;
     }
 
-    const found = activeBatches.find((item) => item.id === batchId) ?? null;
-    setGuestTargetBatch(found);
+    if (
+      found?.producerId !== undefined &&
+      Number(session.userId) === Number(found.producerId)
+    ) {
+      setOwnBatchWarning(
+        'Es tu propio lote, no puedes apartar paquetes de tu propia producción.'
+      );
+      return;
+    }
+
+    navigate(buildBatchCheckoutPath(batchId));
   };
 
   const handleSearchSubmit = (searchQuery: string): void => {
@@ -367,6 +379,14 @@ export const Main: React.FC = () => {
         onGoToRegister={() => handleGuestRedirect(ROUTES.AUTH.REGISTER)}
         onGoToLogin={() => handleGuestRedirect(ROUTES.AUTH.LOGIN)}
       />
+
+      {ownBatchWarning && (
+        <Toast
+          message={ownBatchWarning}
+          variant="error"
+          onClose={() => setOwnBatchWarning(null)}
+        />
+      )}
 
       {errorMessage && (
         <Toast
